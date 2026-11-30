@@ -475,7 +475,67 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
  #floatingCart .floating-cart-cta{font-size:13px;padding:9px 10px;background:#e7c98c;color:#173e32}
  #floatingCart .floating-cart-cta:after{content:none}
 }
+
+/* MACA assistant — additive widget */
+#maca-launcher{position:fixed;right:22px;bottom:22px;z-index:9998;border:0;border-radius:999px;background:#075a3e;color:#fff;padding:13px 19px;font:600 15px inherit;box-shadow:0 8px 28px #0003;cursor:pointer}
+#maca-launcher:hover{background:#064a34}
+#maca-panel{position:fixed;right:22px;bottom:82px;z-index:9999;width:min(370px,calc(100vw - 28px));height:min(560px,calc(100vh - 115px));background:#fff;border:1px solid #e8e2d8;border-radius:18px;box-shadow:0 16px 50px #0003;display:none;overflow:hidden;font-family:inherit;color:#222}
+#maca-panel.maca-open{display:flex;flex-direction:column}
+#maca-head{background:#075a3e;color:#fff;padding:15px 16px;display:flex;align-items:center;justify-content:space-between}
+#maca-head strong{font-size:17px}#maca-head small{display:block;font-size:11px;opacity:.85;margin-top:3px}
+#maca-close{border:0;background:transparent;color:#fff;font-size:24px;cursor:pointer;line-height:1}
+#maca-messages{flex:1;overflow:auto;padding:15px;background:#fffdf9}
+.maca-msg{max-width:88%;padding:10px 12px;border-radius:13px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+.maca-msg.bot{background:#f0f5f1;border:1px solid #e1ebe3;border-top-left-radius:4px}
+.maca-msg.user{background:#075a3e;color:#fff;margin-left:auto;border-top-right-radius:4px}
+#maca-quick{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 10px;background:#fff}
+#maca-quick button{border:1px solid #d8e4db;background:#fff;color:#075a3e;border-radius:18px;padding:6px 9px;font-size:11px;cursor:pointer}
+#maca-form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee;background:#fff}
+#maca-input{min-width:0;flex:1;border:1px solid #ddd;border-radius:22px;padding:10px 13px;font:inherit;font-size:13px}
+#maca-send{border:0;border-radius:22px;background:#b5162c;color:#fff;padding:0 15px;font-weight:600;cursor:pointer}
+#maca-send:disabled{opacity:.55;cursor:wait}
+@media(max-width:480px){#maca-launcher{right:14px;bottom:14px}#maca-panel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(570px,calc(100vh - 90px))}}
 </style>
 
 
-<script id="business-quote-handler">(function(){const modal=document.getElementById('businessQuoteBack');if(!modal)return;const open=()=>modal.classList.add('open');const close=()=>modal.classList.remove('open');['businessQuote','businessQuoteCatalog'].forEach(id=>{const b=document.getElementById(id);if(b){b.onclick=null;b.addEventListener('click',e=>{e.preventDefault();open();});}});document.getElementById('closeBusinessQuote').addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close();});document.getElementById('businessQuoteForm').addEventListener('submit',e=>{e.preventDefault();const models=[...modal.querySelectorAll('.quote-model-row')].map(row=>({name:row.querySelector('.bqModel').value,qty:Number(row.querySelector('.bqQty').value||0)})).filter(x=>x.name&&x.qty>0);if(!models.length){alert('Selecciona al menos un modelo e indica su cantidad.');return;}const company=document.getElementById('bqCompany').value.trim(),ruc=document.getElementById('bqRuc').value.trim(),contact=document.getElementById('bqContact').value.trim(),phone=document.getElementById('bqPhone').value.trim(),email=document.getElementById('bqEmail').value.trim(),city=document.getElementById('bqCity').value.trim(),date=document.getElementById('bqDate').value,receipt=document.getElementById('bqReceipt').value,budget=document.getElementById('bqBudget').value.trim(),notes=document.getElementById('bqNotes').value.trim();if(ruc&&!/^\\d{11}$/.test(ruc)){alert('Verifica el RUC: debe tener 11 dígitos.');return;}let total=models.reduce((a,x)=>a+x.qty,0);let msg='¡Hola, MACATEX PERÚ! Solicito una cotización empresarial para Navidad 2026.\\n\\nEmpresa: '+company+'\\nRUC: '+(ruc||'Por indicar')+'\\nContacto: '+contact+'\\nTeléfono: '+phone+'\\nCorreo: '+(email||'No indicado')+'\\nLugar de entrega: '+city+'\\n\\nModelos solicitados:\\n'+models.map(x=>'• '+x.name+' x '+x.qty).join('\\n')+'\\nTotal de canastas: '+total+'\\nComprobante: '+receipt;if(date)msg+='\\nFecha deseada: '+date;if(budget)msg+='\\nPresupuesto por canasta: '+budget;if(notes)msg+='\\nObservaciones: '+notes;msg+='\\n\\nCondiciones esperadas: descuento según cantidad y margen; adelanto y saldo antes de entrega; envío cotizado por separado. Solicito confirmar disponibilidad, precios y condiciones.';window.open('https://wa.me/51939843420?text='+encodeURIComponent(msg),'_blank','noopener');close();});})();</script></body></html>
+<script id="business-quote-handler">(function(){const modal=document.getElementById('businessQuoteBack');if(!modal)return;const open=()=>modal.classList.add('open');const close=()=>modal.classList.remove('open');['businessQuote','businessQuoteCatalog'].forEach(id=>{const b=document.getElementById(id);if(b){b.onclick=null;b.addEventListener('click',e=>{e.preventDefault();open();});}});document.getElementById('closeBusinessQuote').addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close();});document.getElementById('businessQuoteForm').addEventListener('submit',e=>{e.preventDefault();const models=[...modal.querySelectorAll('.quote-model-row')].map(row=>({name:row.querySelector('.bqModel').value,qty:Number(row.querySelector('.bqQty').value||0)})).filter(x=>x.name&&x.qty>0);if(!models.length){alert('Selecciona al menos un modelo e indica su cantidad.');return;}const company=document.getElementById('bqCompany').value.trim(),ruc=document.getElementById('bqRuc').value.trim(),contact=document.getElementById('bqContact').value.trim(),phone=document.getElementById('bqPhone').value.trim(),email=document.getElementById('bqEmail').value.trim(),city=document.getElementById('bqCity').value.trim(),date=document.getElementById('bqDate').value,receipt=document.getElementById('bqReceipt').value,budget=document.getElementById('bqBudget').value.trim(),notes=document.getElementById('bqNotes').value.trim();if(ruc&&!/^\\d{11}$/.test(ruc)){alert('Verifica el RUC: debe tener 11 dígitos.');return;}let total=models.reduce((a,x)=>a+x.qty,0);let msg='¡Hola, MACATEX PERÚ! Solicito una cotización empresarial para Navidad 2026.\\n\\nEmpresa: '+company+'\\nRUC: '+(ruc||'Por indicar')+'\\nContacto: '+contact+'\\nTeléfono: '+phone+'\\nCorreo: '+(email||'No indicado')+'\\nLugar de entrega: '+city+'\\n\\nModelos solicitados:\\n'+models.map(x=>'• '+x.name+' x '+x.qty).join('\\n')+'\\nTotal de canastas: '+total+'\\nComprobante: '+receipt;if(date)msg+='\\nFecha deseada: '+date;if(budget)msg+='\\nPresupuesto por canasta: '+budget;if(notes)msg+='\\nObservaciones: '+notes;msg+='\\n\\nCondiciones esperadas: descuento según cantidad y margen; adelanto y saldo antes de entrega; envío cotizado por separado. Solicito confirmar disponibilidad, precios y condiciones.';window.open('https://wa.me/51939843420?text='+encodeURIComponent(msg),'_blank','noopener');close();});})();</script>
+<button id="maca-launcher" type="button" aria-controls="maca-panel" aria-expanded="false">🎄 Habla con Maca</button>
+<section id="maca-panel" aria-label="Asistente Maca" aria-live="polite">
+  <header id="maca-head"><div><strong>🎄 Maca · MACATEX</strong><small>Asistente de canastas navideñas</small></div><button id="maca-close" type="button" aria-label="Cerrar">×</button></header>
+  <div id="maca-messages"><div class="maca-msg bot">¡Hola! Soy Maca, la asistente de MACATEX. 🎁 Puedo ayudarte a conocer nuestras canastas y preparar tu consulta.</div></div>
+  <div id="maca-quick"><button type="button" data-q="Muéstrame las canastas disponibles">Ver canastas</button><button type="button" data-q="¿Qué canastas tienen por menos de S/ 200?">Menos de S/ 200</button><button type="button" data-q="Quiero una cotización empresarial">Cotización empresarial</button></div>
+  <form id="maca-form"><input id="maca-input" type="text" maxlength="500" placeholder="Escribe tu consulta..." autocomplete="off" required><button id="maca-send" type="submit">Enviar</button></form>
+</section>
+
+<script>
+(function(){
+ const API='https://script.google.com/macros/s/AKfycbzqc-adBTSJiL4hmtI1ZEerais9iQiG7cKMepm7rlxHhgDwG4c6QB1NmvHv5SqehLjbcg/exec';
+ const panel=document.getElementById('maca-panel'),launcher=document.getElementById('maca-launcher'),close=document.getElementById('maca-close'),messages=document.getElementById('maca-messages'),form=document.getElementById('maca-form'),input=document.getElementById('maca-input'),send=document.getElementById('maca-send');
+ function toggle(open){panel.classList.toggle('maca-open',open);launcher.setAttribute('aria-expanded',String(open));if(open)input.focus();}
+ function add(text,who){const el=document.createElement('div');el.className='maca-msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}
+ function ask(question){
+   add(question,'user');input.value='';send.disabled=true;send.textContent='...';
+   const pending=add('Estoy consultando el catálogo…','bot');
+   const callback='macaCb_'+Date.now()+'_'+Math.floor(Math.random()*10000);
+   let finished=false;
+   const script=document.createElement('script');
+   const cleanup=()=>{finished=true;send.disabled=false;send.textContent='Enviar';if(script.parentNode)script.parentNode.remove();try{delete window[callback]}catch(e){window[callback]=undefined}};
+   const timer=setTimeout(()=>{if(finished)return;pending.textContent='No pude conectar con el servicio de Maca. La interfaz está lista, pero falta habilitar la ruta de consultas en Apps Script.';cleanup()},12000);
+   window[callback]=function(data){
+     if(finished)return;clearTimeout(timer);
+     const answer=data&&(data.respuesta||data.answer||data.message);
+     if(data&&data.ok&&answer){pending.textContent=answer}
+     else{pending.textContent='El servicio respondió, pero todavía no reconoce la consulta de Maca. Hay que activar su ruta en Apps Script.'}
+     cleanup();
+   };
+   script.onerror=function(){if(finished)return;clearTimeout(timer);pending.textContent='No se pudo conectar con Apps Script. Verificaremos la publicación del servicio.';cleanup()};
+   script.src=API+'?tipo=maca&pregunta='+encodeURIComponent(question)+'&callback='+callback+'&_='+Date.now();
+   document.body.appendChild(script);
+ }
+ launcher.addEventListener('click',()=>toggle(!panel.classList.contains('maca-open')));
+ close.addEventListener('click',()=>toggle(false));
+ form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(q)ask(q)});
+ document.querySelectorAll('#maca-quick [data-q]').forEach(b=>b.addEventListener('click',()=>ask(b.getAttribute('data-q'))));
+})();
+</script>
+</body></html>

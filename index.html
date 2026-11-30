@@ -540,16 +540,25 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
   const q=input.value.trim();
   if(q)ask(q);
 });
- // Los accesos rápidos solo consultan a Maca; nunca deben enviar el formulario ni navegar.
- document.querySelectorAll('#maca-quick [data-q]').forEach(b=>{
-   b.setAttribute('type','button');
-   b.addEventListener('click',e=>{
+ // Interceptar los accesos rápidos en fase de captura para impedir cualquier
+ // envío/navegación accidental provocado por otros manejadores de la página.
+ const quick=document.getElementById('maca-quick');
+ if(quick){
+   quick.querySelectorAll('button[data-q]').forEach(b=>{
+     b.type='button';
+     b.removeAttribute('formaction');
+     b.removeAttribute('form');
+   });
+   quick.addEventListener('click',e=>{
+     const b=e.target.closest('button[data-q]');
+     if(!b)return;
      e.preventDefault();
      e.stopPropagation();
+     e.stopImmediatePropagation();
      const q=b.getAttribute('data-q');
      if(q)ask(q);
-   });
- });
+   },true);
+ }
 })();
 </script>
 </body></html>

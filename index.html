@@ -534,8 +534,22 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
  }
  launcher.addEventListener('click',()=>toggle(!panel.classList.contains('maca-open')));
  close.addEventListener('click',()=>toggle(false));
- form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(q)ask(q)});
- document.querySelectorAll('#maca-quick [data-q]').forEach(b=>b.addEventListener('click',()=>ask(b.getAttribute('data-q'))));
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  const q=input.value.trim();
+  if(q)ask(q);
+});
+ // Los accesos rápidos solo consultan a Maca; nunca deben enviar el formulario ni navegar.
+ document.querySelectorAll('#maca-quick [data-q]').forEach(b=>{
+   b.setAttribute('type','button');
+   b.addEventListener('click',e=>{
+     e.preventDefault();
+     e.stopPropagation();
+     const q=b.getAttribute('data-q');
+     if(q)ask(q);
+   });
+ });
 })();
 </script>
 </body></html>

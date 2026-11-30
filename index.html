@@ -489,7 +489,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
 .maca-msg.bot{background:#f0f5f1;border:1px solid #e1ebe3;border-top-left-radius:4px}
 .maca-msg.user{background:#075a3e;color:#fff;margin-left:auto;border-top-right-radius:4px}
 #maca-quick{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 10px;background:#fff}
-#maca-quick button{border:1px solid #d8e4db;background:#fff;color:#075a3e;border-radius:18px;padding:6px 9px;font-size:11px;cursor:pointer}
+#maca-quick .maca-quick-action{border:1px solid #d8e4db;background:#fff;color:#075a3e;border-radius:18px;padding:6px 9px;font-size:11px;cursor:pointer}
 #maca-form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee;background:#fff}
 #maca-input{min-width:0;flex:1;border:1px solid #ddd;border-radius:22px;padding:10px 13px;font:inherit;font-size:13px}
 #maca-send{border:0;border-radius:22px;background:#b5162c;color:#fff;padding:0 15px;font-weight:600;cursor:pointer}
@@ -503,8 +503,8 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
 <section id="maca-panel" aria-label="Asistente Maca" aria-live="polite">
   <header id="maca-head"><div><strong>🎄 Maca · MACATEX</strong><small>Asistente de canastas navideñas</small></div><button id="maca-close" type="button" aria-label="Cerrar">×</button></header>
   <div id="maca-messages"><div class="maca-msg bot">¡Hola! Soy Maca, la asistente de MACATEX. 🎁 Puedo ayudarte a conocer nuestras canastas y preparar tu consulta.</div></div>
-  <div id="maca-quick"><button type="button" data-q="Muéstrame las canastas disponibles">Ver canastas</button><button type="button" data-q="¿Qué canastas tienen por menos de S/ 200?">Menos de S/ 200</button><button type="button" data-q="Quiero una cotización empresarial">Cotización empresarial</button></div>
-  <form id="maca-form"><input id="maca-input" type="text" maxlength="500" placeholder="Escribe tu consulta..." autocomplete="off" required><button id="maca-send" type="submit">Enviar</button></form>
+  <div id="maca-quick"><span class="maca-quick-action" role="button" tabindex="0" data-q="Muéstrame las canastas disponibles">Ver canastas</span><span class="maca-quick-action" role="button" tabindex="0" data-q="¿Qué canastas tienen por menos de S/ 200?">Menos de S/ 200</span><span class="maca-quick-action" role="button" tabindex="0" data-q="Quiero una cotización empresarial">Cotización empresarial</span></div>
+  <div id="maca-form"><input id="maca-input" type="text" maxlength="500" placeholder="Escribe tu consulta..." autocomplete="off"><button id="maca-send" type="button">Enviar</button></div>
 </section>
 
 <script>
@@ -534,29 +534,24 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
  }
  launcher.addEventListener('click',()=>toggle(!panel.classList.contains('maca-open')));
  close.addEventListener('click',()=>toggle(false));
- form.addEventListener('submit',e=>{
-  e.preventDefault();
-  e.stopPropagation();
-  const q=input.value.trim();
-  if(q)ask(q);
-});
- // Interceptar los accesos rápidos en fase de captura para impedir cualquier
- // envío/navegación accidental provocado por otros manejadores de la página.
+ // Maca no utiliza formularios HTML: así se elimina cualquier submit o navegación nativa.
+ function sendQuestion(q){q=String(q||'').trim();if(q)ask(q);}
+ send.addEventListener('click',()=>{sendQuestion(input.value);});
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sendQuestion(input.value);}});
  const quick=document.getElementById('maca-quick');
  if(quick){
-   quick.querySelectorAll('button[data-q]').forEach(b=>{
-     b.type='button';
-     b.removeAttribute('formaction');
-     b.removeAttribute('form');
-   });
    quick.addEventListener('click',e=>{
-     const b=e.target.closest('button[data-q]');
-     if(!b)return;
+     const action=e.target.closest('[data-q]');
+     if(!action)return;
      e.preventDefault();
      e.stopPropagation();
      e.stopImmediatePropagation();
-     const q=b.getAttribute('data-q');
-     if(q)ask(q);
+     sendQuestion(action.getAttribute('data-q'));
+   },true);
+   quick.addEventListener('keydown',e=>{
+     if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-q]')){
+       e.preventDefault();e.stopPropagation();sendQuestion(e.target.getAttribute('data-q'));
+     }
    },true);
  }
 })();

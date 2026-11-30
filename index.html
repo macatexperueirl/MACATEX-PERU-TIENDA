@@ -539,18 +539,22 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
  send.addEventListener('click',()=>{sendQuestion(input.value);});
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sendQuestion(input.value);}});
  const quick=document.getElementById('maca-quick');
+ // Interceptar en window/captura antes de que cualquier manejador global del sitio
+ // pueda interpretar el clic como navegación o envío de otro formulario.
+ window.addEventListener('click',e=>{
+   const target=e.target;
+   const action=target&&target.closest?target.closest('#maca-quick [data-q]'):null;
+   if(!action)return;
+   e.preventDefault();
+   e.stopPropagation();
+   e.stopImmediatePropagation();
+   sendQuestion(action.getAttribute('data-q'));
+ },true);
  if(quick){
-   quick.addEventListener('click',e=>{
-     const action=e.target.closest('[data-q]');
-     if(!action)return;
-     e.preventDefault();
-     e.stopPropagation();
-     e.stopImmediatePropagation();
-     sendQuestion(action.getAttribute('data-q'));
-   },true);
    quick.addEventListener('keydown',e=>{
      if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-q]')){
-       e.preventDefault();e.stopPropagation();sendQuestion(e.target.getAttribute('data-q'));
+       e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+       sendQuestion(e.target.getAttribute('data-q'));
      }
    },true);
  }

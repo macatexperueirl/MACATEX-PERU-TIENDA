@@ -317,7 +317,71 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
      button.disabled=false;button.textContent='Enviar pedido por WhatsApp →';
    }
  });
- window.macatexRefreshStock=function(){const cb='macatexCartStockCallback';window[cb]=function(data){try{if(!Array.isArray(data))throw new Error('Respuesta inválida');stockByCode={};data.forEach(p=>{const code=String(p['Código']||p['Codigo']||'').trim();if(code)stockByCode[code]=p;});stockLoaded=true;document.querySelectorAll('.add-to-cart').forEach(b=>{const code=b.dataset.code;const st=statusName(code);const av=available(code);if(!canAdd(code)){b.disabled=true;b.textContent=st==='En reposición'?'Consultar próxima disponibilidad':st==='Agotado'?'Agotado · consultar reposición':'No disponible por ahora';b.style.opacity='.65';}
+  window.macatexRefreshStock=function(){
+    // Cada consulta usa un callback único: evita que respuestas simultáneas
+    // borren o sobrescriban macatexCartStockCallback.
+    const cb='macatexCartStock_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+    let finished=false;
+    const sc=document.createElement('script');
+    const cleanup=()=>{
+      if(finished)return;
+      finished=true;
+      clearTimeout(timer);
+      if(sc.parentNode)sc.parentNode.removeChild(sc);
+      delete window[cb];
+    };
+    const timer=setTimeout(()=>{
+      if(finished)return;
+      stockLoaded=false;
+      console.warn('Inventario carrito: tiempo de espera agotado');
+      cleanup();
+    },12000);
+    window[cb]=function(data){
+      if(finished)return;
+      try{
+        if(!Array.isArray(data))throw new Error('Respuesta inválida');
+        stockByCode={};
+        data.forEach(p=>{
+          const code=String(p['Código']||p['Codigo']||'').trim();
+          if(code)stockByCode[code]=p;
+        });
+        stockLoaded=true;
+        document.querySelectorAll('.add-to-cart').forEach(b=>{
+          const code=b.dataset.code;
+          const st=statusName(code);
+          if(!canAdd(code)){
+            b.disabled=true;
+            b.textContent=st==='En reposición'?'Consultar próxima disponibilidad':st==='Agotado'?'Agotado · consultar reposición':'No disponible por ahora';
+            b.style.opacity='.65';
+          }else{
+            b.disabled=false;
+            b.textContent='🛒 Agregar al carrito';
+            b.style.opacity='1';
+          }
+          const card=b.closest('.card');
+          const badge=card&&card.querySelector('[data-stock-for]');
+          if(badge){
+            badge.textContent=st||'Disponibilidad por confirmar';
+            badge.className='stock-status '+(st==='Disponible'?'available':st==='Últimas unidades'?'low':st==='Agotado'?'soldout':st==='En reposición'?'restock':'paused');
+          }
+        });
+        render();
+      }catch(err){
+        stockLoaded=false;
+        console.warn('Inventario carrito:',err);
+      }finally{
+        cleanup();
+      }
+    };
+    sc.onerror=()=>{
+      if(finished)return;
+      stockLoaded=false;
+      console.warn('Inventario carrito: no se pudo cargar la respuesta de Apps Script');
+      cleanup();
+    };
+    sc.src=API+'?callback='+encodeURIComponent(cb)+'&t='+Date.now();
+    document.head.appendChild(sc);
+  };
         else{b.disabled=false;b.textContent='🛒 Agregar al carrito';b.style.opacity='1';}const card=b.closest('.card');const badge=card&&card.querySelector('[data-stock-for]');if(badge){badge.textContent=st||'Disponibilidad por confirmar';badge.className='stock-status '+(st==='Disponible'?'available':st==='Últimas unidades'?'low':st==='Agotado'?'soldout':st==='En reposición'?'restock':'paused');}});render();}catch(err){stockLoaded=false;console.warn('Inventario carrito:',err);}delete window[cb];};const sc=document.createElement('script');sc.src=API+'?callback='+cb+'&t='+Date.now();sc.onerror=()=>{stockLoaded=false;document.querySelectorAll('.add-to-cart').forEach(b=>{b.disabled=true;b.textContent='Inventario no disponible';});delete window[cb];};document.head.appendChild(sc);};
  window.macatexRefreshStock();
 })();

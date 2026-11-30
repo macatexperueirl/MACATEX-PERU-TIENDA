@@ -382,7 +382,6 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
     sc.src=API+'?callback='+encodeURIComponent(cb)+'&t='+Date.now();
     document.head.appendChild(sc);
   };
-        else{b.disabled=false;b.textContent='🛒 Agregar al carrito';b.style.opacity='1';}const card=b.closest('.card');const badge=card&&card.querySelector('[data-stock-for]');if(badge){badge.textContent=st||'Disponibilidad por confirmar';badge.className='stock-status '+(st==='Disponible'?'available':st==='Últimas unidades'?'low':st==='Agotado'?'soldout':st==='En reposición'?'restock':'paused');}});render();}catch(err){stockLoaded=false;console.warn('Inventario carrito:',err);}delete window[cb];};const sc=document.createElement('script');sc.src=API+'?callback='+cb+'&t='+Date.now();sc.onerror=()=>{stockLoaded=false;document.querySelectorAll('.add-to-cart').forEach(b=>{b.disabled=true;b.textContent='Inventario no disponible';});delete window[cb];};document.head.appendChild(sc);};
  window.macatexRefreshStock();
 })();
 </script>

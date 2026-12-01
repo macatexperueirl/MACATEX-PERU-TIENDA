@@ -155,7 +155,7 @@ document.getElementById('form').onsubmit=e=>{e.preventDefault();let p=document.g
 </style>
 <script>
 // Consulta de solo lectura: estados y stock de las tres canastas originales.
-const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL4hmtI1ZEerais9iQiG7cKMepm7rlxHhgDwG4c6QB1NmvHv5SqehLjbcg/exec';
+const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVNKlNk8a--qCBue3PAsLEuwdYOi2kazDSP-hIr5lBHCfdl5PsJkXAMZBiw/exec';
 (function loadMacatexStock(){
   const callbackName = 'macatexStockCallback';
   window[callbackName] = function(data){
@@ -222,7 +222,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
 </button>
 <script>
 (function(){
- const API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL4hmtI1ZEerais9iQiG7cKMepm7rlxHhgDwG4c6QB1NmvHv5SqehLjbcg/exec';
+ const API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVNKlNk8a--qCBue3PAsLEuwdYOi2kazDSP-hIr5lBHCfdl5PsJkXAMZBiw/exec';
  const catalog = {
    'MAC-001': {name:'Canasta Económica', price:85},
    'MAC-002': {name:'Canasta Familiar', price:145},
@@ -397,7 +397,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
 <script>
 // Catálogo vivo: consulta únicamente campos públicos de CANASTAS y DETALLE_CANASTAS.
 (function(){
-  const API='https://script.google.com/macros/s/AKfycbzqc-adBTSJiL4hmtI1ZEerais9iQiG7cKMepm7rlxHhgDwG4c6QB1NmvHv5SqehLjbcg/exec';
+  const API='https://script.google.com/macros/s/AKfycbx7C5BTJ5syVNKlNk8a--qCBue3PAsLEuwdYOi2kazDSP-hIr5lBHCfdl5PsJkXAMZBiw/exec';
   const map={
     'CAN-001':{inventoryCode:'MAC-001',fallbackName:'Canasta Económica'},
     'CAN-002':{inventoryCode:'MAC-002',fallbackName:'Canasta Familiar'},
@@ -591,7 +591,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
 
 <script>
 (function(){
- const API='https://script.google.com/macros/s/AKfycbzqc-adBTSJiL4hmtI1ZEerais9iQiG7cKMepm7rlxHhgDwG4c6QB1NmvHv5SqehLjbcg/exec';
+ const API='https://script.google.com/macros/s/AKfycbx7C5BTJ5syVNKlNk8a--qCBue3PAsLEuwdYOi2kazDSP-hIr5lBHCfdl5PsJkXAMZBiw/exec';
  const panel=document.getElementById('maca-panel'),launcher=document.getElementById('maca-launcher'),close=document.getElementById('maca-close'),messages=document.getElementById('maca-messages'),form=document.getElementById('maca-form'),input=document.getElementById('maca-input'),send=document.getElementById('maca-send');
  function toggle(open){panel.classList.toggle('maca-open',open);launcher.setAttribute('aria-expanded',String(open));if(open)input.focus();}
  function add(text,who){const el=document.createElement('div');el.className='maca-msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}

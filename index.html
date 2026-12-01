@@ -571,7 +571,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
 .maca-msg.bot{background:#f0f5f1;border:1px solid #e1ebe3;border-top-left-radius:4px}
 .maca-msg.user{background:#075a3e;color:#fff;margin-left:auto;border-top-right-radius:4px}
 #maca-quick{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 10px;background:#fff}
-#maca-quick .maca-quick-action{border:1px solid #d8e4db;background:#fff;color:#075a3e;border-radius:18px;padding:6px 9px;font-size:11px;cursor:pointer}
+#maca-quick .maca-quick-action{appearance:none;border:1px solid #d8e4db;background:#fff;color:#075a3e;border-radius:18px;padding:6px 9px;font:inherit;font-size:11px;cursor:pointer}
 #maca-form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee;background:#fff}
 #maca-input{min-width:0;flex:1;border:1px solid #ddd;border-radius:22px;padding:10px 13px;font:inherit;font-size:13px}
 #maca-send{border:0;border-radius:22px;background:#b5162c;color:#fff;padding:0 15px;font-weight:600;cursor:pointer}
@@ -585,7 +585,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
 <section id="maca-panel" aria-label="Asistente Maca" aria-live="polite">
   <header id="maca-head"><div><strong>🎄 Maca · MACATEX</strong><small>Asistente de canastas navideñas</small></div><button id="maca-close" type="button" aria-label="Cerrar">×</button></header>
   <div id="maca-messages"><div class="maca-msg bot">¡Hola! Soy Maca, la asistente de MACATEX. 🎁 Puedo ayudarte a conocer nuestras canastas y preparar tu consulta.</div></div>
-  <div id="maca-quick"><span class="maca-quick-action" role="button" tabindex="0" data-q="Muéstrame las canastas disponibles">Ver canastas</span><span class="maca-quick-action" role="button" tabindex="0" data-q="¿Qué canastas tienen por menos de S/ 200?">Menos de S/ 200</span><span class="maca-quick-action" role="button" tabindex="0" data-q="Quiero una cotización empresarial">Cotización empresarial</span></div>
+  <div id="maca-quick"><button class="maca-quick-action" type="button" data-q="Muéstrame las canastas disponibles">Ver canastas</button><button class="maca-quick-action" type="button" data-q="¿Qué canastas tienen por menos de S/ 200?">Menos de S/ 200</button><button class="maca-quick-action" type="button" data-q="Quiero una cotización empresarial">Cotización empresarial</button></div>
   <div id="maca-form"><input id="maca-input" type="text" maxlength="500" placeholder="Escribe tu consulta..." autocomplete="off"><button id="maca-send" type="button">Enviar</button></div>
 </section>
 
@@ -657,24 +657,15 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
  send.addEventListener('click',()=>{sendQuestion(input.value);});
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sendQuestion(input.value);}});
  const quick=document.getElementById('maca-quick');
- // Interceptar en window/captura antes de que cualquier manejador global del sitio
- // pueda interpretar el clic como navegación o envío de otro formulario.
- window.addEventListener('click',e=>{
-   const target=e.target;
-   const action=target&&target.closest?target.closest('#maca-quick [data-q]'):null;
-   if(!action)return;
-   e.preventDefault();
-   e.stopPropagation();
-   e.stopImmediatePropagation();
-   sendQuestion(action.getAttribute('data-q'));
- },true);
+ // Cada acción es un botón type=button y se procesa directamente sin submit ni navegación.
  if(quick){
-   quick.addEventListener('keydown',e=>{
-     if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-q]')){
-       e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-       sendQuestion(e.target.getAttribute('data-q'));
-     }
-   },true);
+   quick.querySelectorAll('button[data-q]').forEach(action=>{
+     action.addEventListener('click',e=>{
+       e.preventDefault();
+       e.stopPropagation();
+       sendQuestion(action.getAttribute('data-q'));
+     });
+   });
  }
 })();
 </script>

@@ -428,6 +428,20 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
     document.head.appendChild(script);
     setTimeout(()=>{if(finished)return;finished=true;cleanup();done(new Error('Tiempo de espera agotado'))},12000);
   }
+  // Consulta compartida: la tienda y Maca reutilizan la misma respuesta.
+  let canastasEnCurso=null, canastasCache=null, canastasCacheAt=0;
+  function obtenerCanastasCompartidas(){
+    if(canastasCache && Date.now()-canastasCacheAt<45000) return Promise.resolve(canastasCache);
+    if(canastasEnCurso) return canastasEnCurso;
+    canastasEnCurso=new Promise((resolve,reject)=>{
+      jsonp({tipo:'canastas'},(err,data)=>{
+        if(err || !Array.isArray(data)){canastasEnCurso=null;reject(err||new Error('Respuesta inválida del catálogo'));return;}
+        canastasCache=data;canastasCacheAt=Date.now();canastasEnCurso=null;resolve(data);
+      });
+    });
+    return canastasEnCurso;
+  }
+  window.macatexObtenerCanastas=obtenerCanastasCompartidas;
   let addedDynamicCard=false;
   function makeAdditionalCard(c,ui){
     const code=String(c.codigoCanasta||'');
@@ -501,17 +515,19 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
     if(window.macatexSetLivePrice)window.macatexSetLivePrice(ui.inventoryCode,c.precioVigente,c.nombre||ui.fallbackName);
     if(c.imagen&&!['CAN-001','CAN-002','CAN-003'].includes(c.codigoCanasta)){const card=price&&price.closest('.card');const img=card&&card.querySelector('img');if(img&&c.imagen!==img.getAttribute('src'))img.src=c.imagen;}
   }
-  function loadCanastas(){jsonp({tipo:'canastas'},(err,data)=>{
+  function loadCanastas(){obtenerCanastasCompartidas().then(data=>{
     const cards=document.querySelector('#catalogo .cards');
     let notice=document.getElementById('catalogLoadError');
     if(!notice&&cards){notice=document.createElement('div');notice.id='catalogLoadError';notice.className='catalog-load-error';notice.hidden=true;notice.setAttribute('role','status');cards.parentNode.insertBefore(notice,cards);}
-    if(err||!Array.isArray(data)){console.warn('MACATEX catálogo:',err||'Respuesta inválida');if(notice){notice.hidden=false;notice.textContent='No pudimos cargar el catálogo desde Google Sheets. Los precios, productos y disponibilidad podrían no estar actualizados. Intenta nuevamente en unos momentos.';}return;}
     if(notice){notice.hidden=true;notice.textContent='';}
     data.forEach(updateCanasta);
-    if(addedDynamicCard&&window.macatexRefreshStock){
-      window.macatexRefreshStock();
-      addedDynamicCard=false;
-    }
+    if(addedDynamicCard&&window.macatexRefreshStock){window.macatexRefreshStock();addedDynamicCard=false;}
+  }).catch(err=>{
+    const cards=document.querySelector('#catalogo .cards');
+    let notice=document.getElementById('catalogLoadError');
+    if(!notice&&cards){notice=document.createElement('div');notice.id='catalogLoadError';notice.className='catalog-load-error';notice.hidden=true;notice.setAttribute('role','status');cards.parentNode.insertBefore(notice,cards);}
+    console.warn('MACATEX catálogo:',err);
+    if(notice){notice.hidden=false;notice.textContent='No pudimos cargar el catálogo desde Google Sheets. Los precios, productos y disponibilidad podrían no estar actualizados. Intenta nuevamente en unos momentos.';}
   });}
   function loadDetails(code,box){
     box.innerHTML='<span class="detail-note">Consultando productos incluidos…</span>';
@@ -528,7 +544,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
     const opening=box.hidden;box.hidden=!opening;btn.setAttribute('aria-expanded',String(opening));btn.textContent=opening?'Ocultar productos ↑':'Ver productos incluidos ↓';
     if(opening&&!box.dataset.loaded){loadDetails(code,box);box.dataset.loaded='1';}
   });
-  loadCanastas();setInterval(loadCanastas,60000);
+  loadCanastas();setInterval(loadCanastas,300000);
 })();
 </script>
 
@@ -598,14 +614,12 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
  function mostrarCanastasEnChat(question){
     add(question,'user');input.value='';send.disabled=true;send.textContent='...';
     const pending=add('Estoy consultando las canastas disponibles…','bot');
-    const callback='macaCatalogo_'+Date.now()+'_'+Math.floor(Math.random()*10000);
-    let finished=false;
-    const script=document.createElement('script');
-    const cleanup=()=>{if(finished)return;finished=true;clearTimeout(timer);send.disabled=false;send.textContent='Enviar';if(script.parentNode)script.parentNode.remove();try{delete window[callback]}catch(e){window[callback]=undefined}};
-    const timer=setTimeout(()=>{pending.textContent='No pude obtener el catálogo en este momento. Intenta nuevamente en unos segundos.';cleanup()},12000);
-    window[callback]=function(data){
-      if(finished)return;
-      if(!Array.isArray(data)){pending.textContent='Google Sheets respondió con un formato que no pude interpretar.';cleanup();return;}
+    const restaurar=()=>{send.disabled=false;send.textContent='Enviar';};
+    if(typeof window.macatexObtenerCanastas!=='function'){
+      pending.textContent='El catálogo todavía se está inicializando. Intenta nuevamente en unos segundos.';
+      restaurar();return;
+    }
+    window.macatexObtenerCanastas().then(data=>{
       const items=data.map(raw=>{
         const code=String(raw.codigoCanasta||raw['Código canasta']||raw['Código']||raw.Codigo||'').trim();
         const name=raw.nombre||raw['Nombre comercial']||raw['Nombre']||code;
@@ -615,11 +629,10 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
       pending.textContent=items.length
         ? 'Estas son las canastas publicadas en nuestro catálogo:\n'+items.map(x=>'• '+x.name+' — S/ '+x.price.toFixed(2)).join('\n')+'\n\nLos precios y la disponibilidad se confirman antes de registrar el pedido. ¿Cuál te gustaría conocer mejor?'
         : 'En este momento no hay canastas publicadas para mostrar. Comunícate con MACATEX para confirmar disponibilidad.';
-      cleanup();
-    };
-    script.onerror=()=>{pending.textContent='No se pudo conectar con el catálogo de MACATEX. Intenta nuevamente.';cleanup()};
-    script.src=API+'?tipo=canastas&callback='+encodeURIComponent(callback)+'&_='+Date.now();
-    document.body.appendChild(script);
+    }).catch(err=>{
+      console.warn('Maca catálogo compartido:',err);
+      pending.textContent='No pude obtener el catálogo en este momento. La tienda volverá a intentarlo automáticamente.';
+    }).finally(restaurar);
   }
   function ask(question){
    add(question,'user');input.value='';send.disabled=true;send.textContent='...';

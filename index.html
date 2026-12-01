@@ -645,6 +645,12 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
  // Maca no utiliza formularios HTML: así se elimina cualquier submit o navegación nativa.
  function sendQuestion(q){
     q=String(q||'').trim();if(!q)return;
+    // Los saludos simples se responden localmente: no hace falta consultar todo el catálogo.
+    if(/^(hola|hol[aá]|buenos días|buenas tardes|buenas noches|buen día|qué tal|que tal|buenas)$/i.test(q)){
+      add(q,'user');input.value='';
+      add('¡Hola! 🎄 Soy Maca, la asistente de MACATEX PERÚ. Puedo ayudarte a revisar nuestras canastas, comparar sus contenidos y precios o preparar una consulta de compra. ¿Qué te gustaría conocer?','bot');
+      return;
+    }
     if(/mu[eé]strame las canastas disponibles|ver canastas/i.test(q)){mostrarCanastasEnChat(q);return;}
     ask(q);
   }

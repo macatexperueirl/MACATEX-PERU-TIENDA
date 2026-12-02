@@ -669,11 +669,11 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const text=norm(q);
      const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto(?: total| por canasta| por persona)?(?: de| hasta)?|por persona(?: de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
        || text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
-     const qtyMatch=text.match(/(?:para|somos|seremos|necesito|requiere)?\s*(\d+)\s*(?:trabajadores|colaboradores|personas|unidades|canastas|regalos|empleados)/i);
+     const qtyMatch=text.match(/(?:para|somos|seremos|necesito|quiero|requiere)?\s*(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|docena)\s*(?:trabajadores|colaboradores|personas|unidades|canastas|regalos|empleados)/i);
      if(qtyMatch && !budgetMatch)context.budget=null;
      if(qtyMatch && !/economica|economico|familiar|premium/.test(text))context.category=null;
      if(budgetMatch)context.budget=Number(budgetMatch[1].replace(',','.'));
-     if(qtyMatch)context.quantity=Number(qtyMatch[1]);
+     if(qtyMatch){const qv=norm(qtyMatch[1]);const words={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,docena:12};context.quantity=Number(qv)||words[qv]||context.quantity;}
      if(/economica|economico/.test(text))context.category='economica';
      else if(/familiar/.test(text))context.category='familiar';
      else if(/premium/.test(text))context.category='premium';
@@ -714,6 +714,17 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      if(greeting){
        context.lastIntent='saludo';
        pending.textContent='¡Hola! Soy Maca, la asistente de MACATEX. Puedo ayudarte a elegir canastas, revisar precios, comparar opciones y preparar cotizaciones. ¿Es para tu familia o para una empresa?';
+     }else if(/quiero comprar|deseo comprar|voy a comprar|quiero adquirir|hacer el pedido|realizar el pedido|comprar ahora|me las llevo|me lo llevo/.test(text)){
+        context.lastIntent='compra';
+        const chosen=named || (context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
+        if(chosen){
+          const qty=context.quantity||1;
+          const total=Math.round(chosen.price*qty*100)/100;
+          const advance=Math.round(total*0.5*100)/100;
+          pending.textContent='¡Excelente! Vamos con tu pedido.\\nProducto: '+chosen.name+'.\\nCantidad: '+qty+'.\\nPrecio unitario: '+money(chosen.price)+'.\\nTotal referencial: '+money(total)+'.\\nAdelanto del 50%: '+money(advance)+'.\\nSaldo: '+money(total-advance)+'.\\n\\nPara continuar, agrega '+qty+' unidad'+(qty===1?'':'es')+' de esta canasta al carrito de la tienda y completa tus datos de contacto y entrega. MACATEX confirmará disponibilidad, precio final y entrega antes de que realices el pago. Si deseas pagar por Yape, el número es 930 523 654, titular Noemi Bilma Castro Martinez. No realices el abono hasta recibir la confirmación.';
+        }else{
+          pending.textContent='¡Claro! Te ayudo a realizar tu compra. Indícame qué canasta deseas y cuántas unidades necesitas; con eso te calculo el total y el adelanto antes de continuar.';
+        }
      }else if(payment){
         context.lastIntent='pago';
         const chosen=named || (exactPrice===null && context.selectedCode?items.find(x=>x.code===context.selectedCode):null);

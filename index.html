@@ -475,7 +475,334 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbzqc-adBTSJiL
  #floatingCart .floating-cart-cta{font-size:13px;padding:9px 10px;background:#e7c98c;color:#173e32}
  #floatingCart .floating-cart-cta:after{content:none}
 }
+/* MACA assistant — additive widget */
+#maca-launcher{position:fixed;right:22px;bottom:22px;z-index:9998;border:0;border-radius:999px;background:#075a3e;color:#fff;padding:13px 19px;font:600 15px inherit;box-shadow:0 8px 28px #0003;cursor:pointer}
+#maca-launcher:hover{background:#064a34}
+#maca-panel{position:fixed;right:22px;bottom:82px;z-index:9999;width:min(370px,calc(100vw - 28px));height:min(560px,calc(100vh - 115px));background:#fff;border:1px solid #e8e2d8;border-radius:18px;box-shadow:0 16px 50px #0003;display:none;overflow:hidden;font-family:inherit;color:#222}
+#maca-panel.maca-open{display:flex;flex-direction:column}
+#maca-head{background:#075a3e;color:#fff;padding:15px 16px;display:flex;align-items:center;justify-content:space-between}
+#maca-head strong{font-size:17px}#maca-head small{display:block;font-size:11px;opacity:.85;margin-top:3px}
+#maca-close{border:0;background:transparent;color:#fff;font-size:24px;cursor:pointer;line-height:1}
+#maca-messages{flex:1;overflow:auto;padding:15px;background:#fffdf9}
+.maca-msg{max-width:88%;padding:10px 12px;border-radius:13px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+.maca-msg.bot{background:#f0f5f1;border:1px solid #e1ebe3;border-top-left-radius:4px}
+.maca-msg.user{background:#075a3e;color:#fff;margin-left:auto;border-top-right-radius:4px}
+#maca-quick{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 10px;background:#fff}
+#maca-quick .maca-quick-action{appearance:none;border:1px solid #d8e4db;background:#fff;color:#075a3e;border-radius:18px;padding:6px 9px;font:inherit;font-size:11px;cursor:pointer}
+#maca-form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee;background:#fff}
+#maca-input{min-width:0;flex:1;border:1px solid #ddd;border-radius:22px;padding:10px 13px;font:inherit;font-size:13px}
+#maca-send{border:0;border-radius:22px;background:#b5162c;color:#fff;padding:0 15px;font-weight:600;cursor:pointer}
+#maca-send:disabled{opacity:.55;cursor:wait}
+@media(max-width:480px){#maca-launcher{left:14px;right:auto;bottom:82px}#maca-panel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(570px,calc(100vh - 90px))}}
+
 </style>
 
 
-<script id="business-quote-handler">(function(){const modal=document.getElementById('businessQuoteBack');if(!modal)return;const open=()=>modal.classList.add('open');const close=()=>modal.classList.remove('open');['businessQuote','businessQuoteCatalog'].forEach(id=>{const b=document.getElementById(id);if(b){b.onclick=null;b.addEventListener('click',e=>{e.preventDefault();open();});}});document.getElementById('closeBusinessQuote').addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close();});document.getElementById('businessQuoteForm').addEventListener('submit',e=>{e.preventDefault();const models=[...modal.querySelectorAll('.quote-model-row')].map(row=>({name:row.querySelector('.bqModel').value,qty:Number(row.querySelector('.bqQty').value||0)})).filter(x=>x.name&&x.qty>0);if(!models.length){alert('Selecciona al menos un modelo e indica su cantidad.');return;}const company=document.getElementById('bqCompany').value.trim(),ruc=document.getElementById('bqRuc').value.trim(),contact=document.getElementById('bqContact').value.trim(),phone=document.getElementById('bqPhone').value.trim(),email=document.getElementById('bqEmail').value.trim(),city=document.getElementById('bqCity').value.trim(),date=document.getElementById('bqDate').value,receipt=document.getElementById('bqReceipt').value,budget=document.getElementById('bqBudget').value.trim(),notes=document.getElementById('bqNotes').value.trim();if(ruc&&!/^\\d{11}$/.test(ruc)){alert('Verifica el RUC: debe tener 11 dígitos.');return;}let total=models.reduce((a,x)=>a+x.qty,0);let msg='¡Hola, MACATEX PERÚ! Solicito una cotización empresarial para Navidad 2026.\\n\\nEmpresa: '+company+'\\nRUC: '+(ruc||'Por indicar')+'\\nContacto: '+contact+'\\nTeléfono: '+phone+'\\nCorreo: '+(email||'No indicado')+'\\nLugar de entrega: '+city+'\\n\\nModelos solicitados:\\n'+models.map(x=>'• '+x.name+' x '+x.qty).join('\\n')+'\\nTotal de canastas: '+total+'\\nComprobante: '+receipt;if(date)msg+='\\nFecha deseada: '+date;if(budget)msg+='\\nPresupuesto por canasta: '+budget;if(notes)msg+='\\nObservaciones: '+notes;msg+='\\n\\nCondiciones esperadas: descuento según cantidad y margen; adelanto y saldo antes de entrega; envío cotizado por separado. Solicito confirmar disponibilidad, precios y condiciones.';window.open('https://wa.me/51939843420?text='+encodeURIComponent(msg),'_blank','noopener');close();});})();</script></body></html>
+<script id="business-quote-handler">(function(){const modal=document.getElementById('businessQuoteBack');if(!modal)return;const open=()=>modal.classList.add('open');const close=()=>modal.classList.remove('open');['businessQuote','businessQuoteCatalog'].forEach(id=>{const b=document.getElementById(id);if(b){b.onclick=null;b.addEventListener('click',e=>{e.preventDefault();open();});}});document.getElementById('closeBusinessQuote').addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close();});document.getElementById('businessQuoteForm').addEventListener('submit',e=>{e.preventDefault();const models=[...modal.querySelectorAll('.quote-model-row')].map(row=>({name:row.querySelector('.bqModel').value,qty:Number(row.querySelector('.bqQty').value||0)})).filter(x=>x.name&&x.qty>0);if(!models.length){alert('Selecciona al menos un modelo e indica su cantidad.');return;}const company=document.getElementById('bqCompany').value.trim(),ruc=document.getElementById('bqRuc').value.trim(),contact=document.getElementById('bqContact').value.trim(),phone=document.getElementById('bqPhone').value.trim(),email=document.getElementById('bqEmail').value.trim(),city=document.getElementById('bqCity').value.trim(),date=document.getElementById('bqDate').value,receipt=document.getElementById('bqReceipt').value,budget=document.getElementById('bqBudget').value.trim(),notes=document.getElementById('bqNotes').value.trim();if(ruc&&!/^\\d{11}$/.test(ruc)){alert('Verifica el RUC: debe tener 11 dígitos.');return;}let total=models.reduce((a,x)=>a+x.qty,0);let msg='¡Hola, MACATEX PERÚ! Solicito una cotización empresarial para Navidad 2026.\\n\\nEmpresa: '+company+'\\nRUC: '+(ruc||'Por indicar')+'\\nContacto: '+contact+'\\nTeléfono: '+phone+'\\nCorreo: '+(email||'No indicado')+'\\nLugar de entrega: '+city+'\\n\\nModelos solicitados:\\n'+models.map(x=>'• '+x.name+' x '+x.qty).join('\\n')+'\\nTotal de canastas: '+total+'\\nComprobante: '+receipt;if(date)msg+='\\nFecha deseada: '+date;if(budget)msg+='\\nPresupuesto por canasta: '+budget;if(notes)msg+='\\nObservaciones: '+notes;msg+='\\n\\nCondiciones esperadas: descuento según cantidad y margen; adelanto y saldo antes de entrega; envío cotizado por separado. Solicito confirmar disponibilidad, precios y condiciones.';window.open('https://wa.me/51939843420?text='+encodeURIComponent(msg),'_blank','noopener');close();});})();</script><button id="maca-launcher" type="button" aria-controls="maca-panel" aria-expanded="false">🎄 Habla con Maca</button>
+<section id="maca-panel" aria-label="Asistente Maca" aria-live="polite">
+  <header id="maca-head"><div><strong>🎄 Maca · MACATEX</strong><small>Asistente de canastas navideñas</small></div><button id="maca-close" type="button" aria-label="Cerrar">×</button></header>
+  <div id="maca-messages"><div class="maca-msg bot">¡Hola! Soy Maca, la asistente de MACATEX. 🎁 Puedo ayudarte a conocer nuestras canastas y preparar tu consulta.</div></div>
+  <div id="maca-quick"><button class="maca-quick-action" type="button" data-q="Muéstrame las canastas disponibles">Ver canastas</button><button class="maca-quick-action" type="button" data-q="¿Qué canastas tienen por menos de S/ 200?">Menos de S/ 200</button><button class="maca-quick-action" type="button" data-q="Quiero una cotización empresarial">Cotización empresarial</button></div>
+  <div id="maca-form"><input id="maca-input" type="text" maxlength="500" placeholder="Escribe tu consulta..." autocomplete="off"><button id="maca-send" type="button">Enviar</button></div>
+</section>
+
+<script>
+(function(){
+  const launcher=document.getElementById('maca-launcher');
+  const panel=document.getElementById('maca-panel');
+  const close=document.getElementById('maca-close');
+  if(!launcher || !panel) return;
+  const setOpen=open=>{
+    panel.classList.toggle('maca-open',open);
+    launcher.setAttribute('aria-expanded',String(open));
+    if(open){const input=document.getElementById('maca-input');if(input)input.focus();}
+  };
+  launcher.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();setOpen(!panel.classList.contains('maca-open'));});
+  if(close) close.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();setOpen(false);});
+})();
+</script>
+<script>
+(function(){
+ const API='https://script.google.com/macros/s/AKfycbx7C5BTJ5syVNKlNk8a--qCBue3PAsLEuwdYOi2kazDSP-hIr5lBHCfdl5PsJkXAMZBiw/exec';
+ const panel=document.getElementById('maca-panel'),launcher=document.getElementById('maca-launcher'),close=document.getElementById('maca-close'),messages=document.getElementById('maca-messages'),form=document.getElementById('maca-form'),input=document.getElementById('maca-input'),send=document.getElementById('maca-send');
+ function toggle(open){panel.classList.toggle('maca-open',open);launcher.setAttribute('aria-expanded',String(open));if(open)input.focus();}
+ function add(text,who){const el=document.createElement('div');el.className='maca-msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}
+ function mostrarCanastasEnChat(question){
+    add(question,'user');input.value='';send.disabled=true;send.textContent='...';
+    const pending=add('Estoy consultando las canastas disponibles…','bot');
+    const restaurar=()=>{send.disabled=false;send.textContent='Enviar';};
+    if(typeof window.macatexObtenerCanastas!=='function'){
+      pending.textContent='El catálogo todavía se está inicializando. Intenta nuevamente en unos segundos.';
+      restaurar();return;
+    }
+    window.macatexObtenerCanastas().then(data=>{
+      const items=data.map(raw=>{
+        const code=String(raw.codigoCanasta||raw['Código canasta']||raw['Código']||raw.Codigo||'').trim();
+        const name=raw.nombre||raw['Nombre comercial']||raw['Nombre']||code;
+        const price=raw.precioVigente??raw['Precio venta (S/)']??raw['Precio vigente']??0;
+        return {code,name,price:Number(String(price).replace(',','.'))||0};
+      }).filter(x=>x.name&&x.price>0);
+      pending.textContent=items.length
+        ? 'Estas son las canastas publicadas en nuestro catálogo:\n'+items.map(x=>'• '+x.name+' — S/ '+x.price.toFixed(2)).join('\n')+'\n\nLos precios y la disponibilidad se confirman antes de registrar el pedido. ¿Cuál te gustaría conocer mejor?'
+        : 'En este momento no hay canastas publicadas para mostrar. Comunícate con MACATEX para confirmar disponibilidad.';
+    }).catch(err=>{
+      console.warn('Maca catálogo compartido:',err);
+      pending.textContent='No pude obtener el catálogo en este momento. La tienda volverá a intentarlo automáticamente.';
+    }).finally(restaurar);
+  }
+  function ask(question){
+   add(question,'user');input.value='';send.disabled=true;send.textContent='...';
+   const pending=add('Estoy revisando el catálogo de MACATEX…','bot');
+   const restaurar=()=>{send.disabled=false;send.textContent='Enviar';};
+   const responder=data=>{
+     const q=String(question||'').toLocaleLowerCase('es-PE');
+     const items=data.map(raw=>{
+       const name=String(raw.nombre||raw['Nombre comercial']||raw.nombreCanasta||'').trim();
+       const price=Number(String(raw.precioVigente??raw['Precio venta (S/)']??0).replace(',','.'))||0;
+       return {name,price,category:String(raw.categoria||raw['Categoría']||'').toLocaleLowerCase('es-PE')};
+     }).filter(x=>x.name&&x.price>0);
+     const money=n=>'S/ '+n.toFixed(2);
+     const budgetMatch=q.match(/(?:menos de|hasta|menor(?:es)? a|por debajo de)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i);
+     if(budgetMatch){
+       const limit=Number(budgetMatch[1].replace(',','.'));
+       const found=items.filter(x=>x.price<limit).sort((x,y)=>x.price-y.price);
+       pending.textContent=found.length
+         ? 'Estas canastas cuestan menos de '+money(limit)+':\n'+found.map(x=>'• '+x.name+' — '+money(x.price)).join('\n')+'\n\n¿Cuál te gustaría revisar?'
+         : 'No encontré canastas por debajo de '+money(limit)+'. Puedo mostrarte otras opciones del catálogo.';
+       return;
+     }
+     if(/cotizaci[oó]n|empresa|corporativ/i.test(q)){
+       pending.textContent='¡Claro! Para una cotización empresarial podemos preparar una propuesta según la cantidad de canastas, el presupuesto y la fecha de entrega. Pulsa “Cotizar para mi empresa” en la página y completa el formulario; el equipo de MACATEX revisará tu solicitud.';
+       return;
+     }
+     if(/econ[oó]mic|familiar|premium|precio|cu[aá]nto|cu[aá]les|opciones|canastas/i.test(q)){
+       pending.textContent='Puedo ayudarte a comparar las canastas publicadas. Actualmente hay '+items.length+' opciones. Dime tu presupuesto máximo (por ejemplo, “menos de S/ 200”) o qué presentación buscas: Económica, Familiar o Premium.';
+       return;
+     }
+     pending.textContent='Puedo orientarte con las canastas, precios y cotizaciones de MACATEX. Por ahora, mis respuestas se basan en el catálogo publicado. ¿Qué presupuesto tienes o qué tipo de canasta buscas?';
+   };
+   if(typeof window.macatexObtenerCanastas!=='function'){
+     pending.textContent='El catálogo todavía se está inicializando. Intenta nuevamente en unos segundos.';
+     restaurar();return;
+   }
+   window.macatexObtenerCanastas().then(responder).catch(err=>{
+     console.warn('Maca consulta local:',err);
+     pending.textContent='No pude consultar el catálogo en este momento. Intenta nuevamente en unos segundos.';
+   }).finally(restaurar);
+  }
+ // La apertura y el cierre se controlan desde un script independiente para aislarlos de los errores del asistente.
+ // Maca no utiliza formularios HTML: así se elimina cualquier submit o navegación nativa.
+ function sendQuestion(q){
+    q=String(q||'').trim();if(!q)return;
+    // Los saludos simples se responden localmente: no hace falta consultar todo el catálogo.
+    if(/^(hola|hol[aá]|buenos días|buenas tardes|buenas noches|buen día|qué tal|que tal|buenas)$/i.test(q)){
+      add(q,'user');input.value='';
+      add('¡Hola! 🎄 Soy Maca, la asistente de MACATEX PERÚ. Puedo ayudarte a revisar nuestras canastas, comparar sus contenidos y precios o preparar una consulta de compra. ¿Qué te gustaría conocer?','bot');
+      return;
+    }
+    if(/mu[eé]strame las canastas disponibles|ver canastas/i.test(q)){mostrarCanastasEnChat(q);return;}
+    ask(q);
+  }
+ // Los eventos de los controles se gestionan en un bloque independiente.
+})();
+</script>
+<script>
+(function(){
+ const panel=document.getElementById('maca-panel');
+ const messages=document.getElementById('maca-messages');
+ const input=document.getElementById('maca-input');
+ const send=document.getElementById('maca-send');
+ const quick=document.getElementById('maca-quick');
+ if(!panel || !messages || !input || !send || !quick) return;
+ const addMessage=(value,who)=>{
+   const node=document.createElement('div');
+   node.className='maca-msg '+who;
+   node.textContent=value;
+   messages.appendChild(node);
+   messages.scrollTop=messages.scrollHeight;
+   return node;
+ };
+ const context={budget:null,quantity:null,category:null,lastIntent:null,selectedCode:null,selectedName:null};
+ const norm=value=>String(value||'').toLocaleLowerCase('es-PE').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const money=n=>'S/ '+n.toFixed(2);
+ const runQuestion=question=>{
+   const q=String(question||'').trim();
+   if(!q)return;
+   addMessage(q,'user');
+   input.value='';
+   send.disabled=true;
+   send.textContent='...';
+   const pending=addMessage('Estoy revisando el catálogo de MACATEX…','bot');
+   const finish=()=>{send.disabled=false;send.textContent='Enviar';};
+   if(typeof window.macatexObtenerCanastas!=='function'){
+     pending.textContent='El catálogo todavía se está inicializando. Intenta nuevamente en unos segundos.';
+     finish();return;
+   }
+   window.macatexObtenerCanastas().then(data=>{
+     const items=data.map(raw=>({
+       code:String(raw.codigoCanasta||raw['Código canasta']||'').trim(),
+       name:String(raw.nombre||raw['Nombre comercial']||'').trim(),
+       price:Number(String(raw.precioVigente??raw['Precio venta (S/)']??0).replace(',','.'))||0,
+       category:norm(raw.categoria||raw['Categoría']||''),
+       status:String(raw.estado||raw['Estado comercial']||'').trim()
+     })).filter(x=>x.name&&x.price>0);
+     const text=norm(q);
+     const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto(?: total| por canasta| por persona)?(?: de| hasta)?|por persona(?: de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
+       || text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
+     const qtyMatch=text.match(/(?:para|somos|seremos|necesito|requiere)?\s*(\d+)\s*(?:trabajadores|colaboradores|personas|unidades|canastas|regalos|empleados)/i);
+     if(qtyMatch && !budgetMatch)context.budget=null;
+     if(qtyMatch && !/economica|economico|familiar|premium/.test(text))context.category=null;
+     if(budgetMatch)context.budget=Number(budgetMatch[1].replace(',','.'));
+     if(qtyMatch)context.quantity=Number(qtyMatch[1]);
+     if(/economica|economico/.test(text))context.category='economica';
+     else if(/familiar/.test(text))context.category='familiar';
+     else if(/premium/.test(text))context.category='premium';
+     const hasBudget=budgetMatch!==null || context.budget!==null;
+     const strictBudget=/(?:menos de|menor(?:es)? a|por debajo de)/.test(text);
+     const greeting=/^(hola|buenas|buenos dias|buenas tardes|buenas noches|buen dia|que tal)$/.test(text);
+     const quote=/cotizacion|cotizar|empresa|corporativ|mayorista|por mayor/.test(text);
+     const delivery=/entrega|envio|delivery|despacho|llega|reparto/.test(text);
+     const content=/contenido|incluye|incluida|productos|que trae|que contiene|detalle/.test(text);
+     const compare=/compar|diferencia|mejor entre|cual conviene/.test(text);
+     const recommend=/recomiend|sugier|cual elijo|cual me conviene|cual me recomiendas|que opcion/.test(text);
+     const availability=/disponibilidad|disponible|stock|agotad|tienen/.test(text);
+     const priceQuestion=/precio|cuanto cuesta|cuanto vale|costo|de\s+\d+/.test(text);
+     const listRequest=/ver canastas|muestrame|mostrar|catalogo|opciones disponibles|lista de canastas/.test(text);
+     const alternatives=/alternativas|dame opciones|otras opciones|que opciones|recomiend|sugier/.test(text);
+     const exactPriceMatch=text.match(/(?:de|por|a)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)||text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
+     const exactPrice=exactPriceMatch?Number(exactPriceMatch[1].replace(',','.')):null;
+     const named=items.find(x=>{
+       const productName=norm(x.name);
+       return text.includes(productName) || productName.split(' ').filter(w=>w.length>5 && !['canasta','especial','tradicional','seleccion'].includes(w)).some(w=>text.split(/[^a-z0-9]+/).includes(w));
+     }) || (exactPrice!==null?items.find(x=>Math.abs(x.price-exactPrice)<0.01):null);
+     if(named){context.selectedCode=named.code;context.selectedName=named.name;}
+     const filtered=items.filter(x=>(!context.category||x.category.includes(context.category))&&(!hasBudget||(strictBudget?x.price<context.budget:x.price<=context.budget)));
+     const sorted=arr=>arr.slice().sort((a,b)=>a.price-b.price);
+     const lines=arr=>arr.map(x=>'• '+x.name+' — '+money(x.price)+(x.status?' ('+x.status+')':'')).join('\n');
+     if(greeting){
+       context.lastIntent='saludo';
+       pending.textContent='¡Hola! Soy Maca, la asistente de MACATEX. Puedo ayudarte a elegir canastas, revisar precios, comparar opciones y preparar cotizaciones. ¿Es para tu familia o para una empresa?';
+     }else if(qtyMatch && !budgetMatch && !context.category){
+       context.lastIntent='cantidad';
+       pending.textContent='¡Perfecto! Tomo como referencia '+context.quantity+' canastas para tu equipo. ¿Qué presupuesto tienes por cada canasta? Si tienes un presupuesto total para las '+context.quantity+' unidades, también puedes indicármelo y calculamos el valor referencial por unidad. Si aún no lo defines, puedo mostrarte alternativas económicas, familiares y premium.';
+     }else if(quote){
+       context.lastIntent='cotizacion';
+       pending.textContent='¡Claro! Te ayudo con la cotización. Para orientarte necesito conocer la cantidad de canastas, el presupuesto por unidad o total y la fecha y distrito de entrega. '+(context.quantity?'Entiendo que estás considerando '+context.quantity+' unidades. ':'')+(context.budget?'También tengo presente tu presupuesto de '+money(context.budget)+'. ':'')+'Puedes completar el formulario “Cotizar para mi empresa” para enviar la solicitud al equipo MACATEX.';
+     }else if(delivery){
+       context.lastIntent='entrega';
+       pending.textContent='Podemos revisar tu solicitud de entrega. Para confirmar condiciones necesito el distrito o dirección de destino, la fecha requerida y la cantidad de canastas. No quiero darte un plazo o costo de envío sin validarlo con el equipo MACATEX.';
+     }else if(content || (/^(es posible|y el contenido|me puedes decir|puedes decirme|si|sí)$/.test(text) && context.lastIntent==='producto')){
+       context.lastIntent='contenido';
+       const selected=named || (context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
+       if(!selected){
+         pending.textContent='Claro. ¿De cuál canasta quieres conocer el contenido? Puedes indicarme su nombre o precio.';
+       }else{
+         pending.textContent='Estoy consultando los productos de “'+selected.name+'”…';
+         const callback='macaDetalle_'+Date.now()+'_'+Math.floor(Math.random()*10000);
+         const detailCode=String(selected.code||'').replace(/^CAN-/,'MAC-');
+         const script=document.createElement('script');
+         let settled=false;
+         const cleanup=()=>{delete window[callback];if(script.parentNode)script.parentNode.removeChild(script);};
+         const timer=setTimeout(()=>{
+           if(settled)return;settled=true;cleanup();
+           pending.textContent='No pude recuperar el detalle de productos de “'+selected.name+'” en este momento. Intenta nuevamente.';
+         },12000);
+         window[callback]=data=>{
+           if(settled)return;settled=true;clearTimeout(timer);cleanup();
+           if(!Array.isArray(data)||!data.length){
+             pending.textContent='La ficha de “'+selected.name+'” todavía no devuelve productos publicados. Debemos revisar sus registros en DETALLE_CANASTAS.';
+             return;
+           }
+           const products=data.map(p=>{
+             const name=String(p.nombre||p.producto||'').trim();
+             const brand=String(p.marca||'').trim();
+             const presentation=String(p.presentacion||'').trim();
+             const qty=String(p.cantidad||'').trim();
+             return '• '+name+(brand?' · '+brand:'')+(presentation?' · '+presentation:'')+(qty?' — '+qty+' ud.':'');
+           }).filter(line=>line!=='• ');
+           pending.textContent=products.length
+             ?'Estos son los productos registrados para “'+selected.name+'”:\n'+products.join('\n')+'\nEl contenido está sujeto a disponibilidad. Cualquier sustitución se consultará previamente.'
+             :'La ficha de “'+selected.name+'” no contiene nombres de productos legibles. Debemos revisar DETALLE_CANASTAS.';
+         };
+         script.onerror=()=>{
+           if(settled)return;settled=true;clearTimeout(timer);cleanup();
+           pending.textContent='No se pudo conectar con la ficha de productos de “'+selected.name+'”. Intenta nuevamente.';
+         };
+         script.src=API+'?'+new URLSearchParams({tipo:'detalle',codigo:detailCode,callback:callback,t:String(Date.now())}).toString();
+         document.head.appendChild(script);
+       }
+     }else if(availability && (named || exactPrice!==null)){
+       context.lastIntent='disponibilidad';
+       pending.textContent=named
+         ?'“'+named.name+'” tiene un precio publicado de '+money(named.price)+' y figura con estado '+(named.status||'sin estado publicado')+'. La disponibilidad final debe confirmarse antes de registrar el pedido.'
+         :'Puedo revisar el estado publicado de una canasta. ¿Qué nombre de canasta te interesa? La disponibilidad final se confirma antes del pedido.';
+     }else if(exactPrice!==null && named){
+       context.lastIntent='producto';
+       pending.textContent='La opción que coincide con '+money(exactPrice)+' es “'+named.name+'”. Figura con estado '+(named.status||'sin estado publicado')+'. ¿Quieres revisar su contenido o consultar por varias unidades?';
+     }else if(compare){
+       context.lastIntent='comparacion';
+       const groups=['economica','familiar','premium'].map(cat=>({cat,items:sorted(items.filter(x=>x.category.includes(cat)))})).filter(g=>g.items.length);
+       pending.textContent=groups.length
+         ?'Puedo comparar las presentaciones por los precios publicados:\n'+groups.map(g=>g.cat.toUpperCase()+': desde '+money(g.items[0].price)+' hasta '+money(g.items[g.items.length-1].price)).join('\n')+'\nPara comparar el contenido exacto necesito las fichas de productos de cada canasta.'
+         :'En el catálogo no encuentro categorías suficientes para hacer una comparación fiable. ¿Qué dos canastas quieres comparar?';
+     }else if(hasBudget||context.category||alternatives){
+       context.lastIntent='recomendacion';
+       const choices=sorted(filtered);
+       if(choices.length){
+         const best=choices.slice(0,5);
+         pending.textContent='Con '+(context.budget?'un presupuesto de hasta '+money(context.budget):'la presentación '+context.category)+' puedo mostrarte estas opciones'+(context.quantity?' para evaluar '+context.quantity+' unidades':'')+':\n'+lines(best)+'\n'+(choices.length>5?'Hay '+(choices.length-5)+' opciones adicionales dentro de esos criterios. ':'')+'¿Quieres que compare alguna en particular?';
+       }else{
+         pending.textContent='No encuentro una canasta que coincida con '+(context.category?'la categoría '+context.category:'tu presupuesto')+'. ¿Podrías ajustar el presupuesto o considerar otra presentación?';
+       }
+     }else if(named){
+       context.lastIntent='producto';
+       pending.textContent='“'+named.name+'” tiene un precio publicado de '+money(named.price)+'. '+(named.status?'Estado comercial: '+named.status+'. ':'')+'¿Quieres conocer otras opciones dentro de ese precio o solicitar una cotización?';
+     }else if(listRequest){
+       context.lastIntent='catalogo';
+       pending.textContent=items.length?'Estas son las canastas publicadas:\n'+lines(sorted(items))+'\nLos precios y la disponibilidad se confirman antes de registrar el pedido.':'No hay canastas publicadas en este momento.';
+     }else if(availability){
+       context.lastIntent='disponibilidad';
+       pending.textContent='Claro, puedo comprobar el estado publicado. Dime el nombre de la canasta o su precio aproximado para identificarla.';
+     }else if(priceQuestion){
+       context.lastIntent='precio';
+       pending.textContent='Puedo revisar precios del catálogo. Dime el precio aproximado o el nombre de la canasta que buscas.';
+     }else if(recommend){
+       context.lastIntent='recomendacion';
+       if(context.budget){
+         const choices=sorted(items.filter(x=>strictBudget?x.price<context.budget:x.price<=context.budget));
+         pending.textContent=choices.length?'Con el presupuesto que mencionaste ('+money(context.budget)+'), empezaría por estas opciones:\n'+lines(choices.slice(0,4))+'\n¿La compra es familiar o empresarial?':'No encuentro opciones dentro del presupuesto indicado. ¿Podemos ampliarlo un poco?';
+       }else{
+         pending.textContent='Con gusto te recomiendo una. ¿Cuánto deseas invertir por canasta y cuántas necesitas? Así puedo filtrar las opciones del catálogo.';
+       }
+     }else{
+       context.lastIntent='aclaracion';
+       pending.textContent='Quiero orientarte bien. ¿Tu consulta es sobre precios, contenido de una canasta, recomendaciones según presupuesto, disponibilidad, entregas o una cotización empresarial? Puedes escribirlo con tus propias palabras.';
+     }
+   }).catch(error=>{
+     console.warn('Maca: error al consultar catálogo',error);
+     pending.textContent='No pude consultar el catálogo en este momento. Intenta nuevamente en unos segundos.';
+   }).finally(finish);
+ };
+ quick.addEventListener('click',event=>{
+   const button=event.target.closest('button[data-q]');
+   if(!button)return;
+   event.preventDefault();
+   event.stopPropagation();
+   runQuestion(button.getAttribute('data-q'));
+ });
+ // Enlace directo y único para el envío de texto; se registra después de declarar runQuestion.
+ send.onclick=function(event){
+   if(event){event.preventDefault();event.stopPropagation();}
+   runQuestion(input.value);
+ };
+ input.onkeydown=function(event){
+   if(event && event.key==='Enter'){
+     event.preventDefault();
+     event.stopPropagation();
+     runQuestion(input.value);
+   }
+ };
+ window.macatexEnviarConsulta=function(){runQuestion(input.value);};
+})();
+</script>
+</body></html>

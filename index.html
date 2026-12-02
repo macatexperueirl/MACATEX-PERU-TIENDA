@@ -685,7 +685,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const text=norm(q);
      const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto(?: total| por canasta| por persona)?(?: de| hasta)?|por persona(?: de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
        || text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
-     const qtyMatch=text.match(/(?:para|somos|seremos|necesito|quiero|requiere)?\s*(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|docena)\s*(?:trabajadores|colaboradores|personas|unidades|canastas|regalos|empleados)/i);
+     const qtyMatch=text.match(/(?:para|somos|seremos|necesito|quiero|requiere)?\s*(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|docena)\s*(?:trabajadores|colaboradores|personas|unidades|canasta(?:s)?|regalos|empleados)/i);
      if(qtyMatch && !budgetMatch)context.budget=null;
      if(qtyMatch && !/economica|economico|familiar|premium/.test(text))context.category=null;
      if(budgetMatch)context.budget=Number(budgetMatch[1].replace(',','.'));
@@ -731,7 +731,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      if(greeting){
        context.lastIntent='saludo';
        pending.textContent='¡Hola! Soy Maca, la asistente de MACATEX. Puedo ayudarte a elegir canastas, revisar precios, comparar opciones y preparar cotizaciones. ¿Es para tu familia o para una empresa?';
-     }else if(/agrega(?:r)? al carrito|anade al carrito|sumar al carrito|pon(?:la|lo)? en el carrito|anadir al carrito/.test(text)){
+     }else if(/agrega(?:r)? al carrito|anade al carrito|sumar al carrito|pon(?:la|lo)? en el carrito|anadir al carrito|quiero comprar|deseo comprar|voy a comprar|quiero adquirir|hacer el pedido|realizar el pedido|comprar ahora|me las llevo|me lo llevo/.test(text)){
        const chosen=named || (context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
        if(!chosen){
          context.lastIntent='agregar_carrito';

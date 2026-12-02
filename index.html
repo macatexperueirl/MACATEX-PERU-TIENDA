@@ -661,12 +661,12 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        return {name,price,category:String(raw.categoria||raw['Categoría']||'').toLocaleLowerCase('es-PE')};
      }).filter(x=>x.name&&x.price>0);
      const money=n=>'S/ '+n.toFixed(2);
-     const budgetMatch=q.match(/(?:menos de|hasta|menor(?:es)? a|por debajo de)\\s*(?:s\\/?\\.?\\s*)?(\\d+(?:[.,]\\d+)?)/i);
+     const budgetMatch=q.match(/(?:menos de|hasta|menor(?:es)? a|por debajo de)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i);
      if(budgetMatch){
        const limit=Number(budgetMatch[1].replace(',','.'));
        const found=items.filter(x=>x.price<limit).sort((x,y)=>x.price-y.price);
        pending.textContent=found.length
-         ? 'Estas canastas cuestan menos de '+money(limit)+':\\n'+found.map(x=>'• '+x.name+' — '+money(x.price)).join('\\n')+'\\n\\n¿Cuál te gustaría revisar?'
+         ? 'Estas canastas cuestan menos de '+money(limit)+':\n'+found.map(x=>'• '+x.name+' — '+money(x.price)).join('\n')+'\n\n¿Cuál te gustaría revisar?'
          : 'No encontré canastas por debajo de '+money(limit)+'. Puedo mostrarte otras opciones del catálogo.';
        return;
      }
@@ -764,10 +764,10 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const compare=/compar|diferencia|mejor entre|cual conviene/.test(text);
      const recommend=/recomiend|sugier|cual elijo|cual me conviene|cual me recomiendas|que opcion/.test(text);
      const availability=/disponibilidad|disponible|stock|agotad|tienen/.test(text);
-     const priceQuestion=/precio|cuanto cuesta|cuanto vale|costo|de\\s+\\d+/.test(text);
+     const priceQuestion=/precio|cuanto cuesta|cuanto vale|costo|de\s+\d+/.test(text);
      const listRequest=/ver canastas|muestrame|mostrar|catalogo|opciones disponibles|lista de canastas/.test(text);
      const alternatives=/alternativas|dame opciones|otras opciones|que opciones|recomiend|sugier/.test(text);
-     const exactPriceMatch=text.match(/(?:de|por|a)\\s*(?:s\\/?\\.?\\s*)?(\\d+(?:[.,]\\d+)?)/i)||text.match(/s\\/?\\.?\\s*(\\d+(?:[.,]\\d+)?)/i);
+     const exactPriceMatch=text.match(/(?:de|por|a)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)||text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
      const exactPrice=exactPriceMatch?Number(exactPriceMatch[1].replace(',','.')):null;
      const named=items.find(x=>{
        const productName=norm(x.name);

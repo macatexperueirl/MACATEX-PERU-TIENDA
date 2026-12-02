@@ -702,19 +702,86 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
     if(/mu[eé]strame las canastas disponibles|ver canastas/i.test(q)){mostrarCanastasEnChat(q);return;}
     ask(q);
   }
- send.addEventListener('click',()=>{sendQuestion(input.value);});
- input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sendQuestion(input.value);}});
+ // Los eventos de los controles se gestionan en un bloque independiente.
+})();
+</script>
+<script>
+(function(){
+ const panel=document.getElementById('maca-panel');
+ const messages=document.getElementById('maca-messages');
+ const input=document.getElementById('maca-input');
+ const send=document.getElementById('maca-send');
  const quick=document.getElementById('maca-quick');
- // Cada acción es un botón type=button y se procesa directamente sin submit ni navegación.
- if(quick){
-   quick.querySelectorAll('button[data-q]').forEach(action=>{
-     action.addEventListener('click',e=>{
-       e.preventDefault();
-       e.stopPropagation();
-       sendQuestion(action.getAttribute('data-q'));
-     });
-   });
- }
+ if(!panel || !messages || !input || !send || !quick) return;
+ const addMessage=(value,who)=>{
+   const node=document.createElement('div');
+   node.className='maca-msg '+who;
+   node.textContent=value;
+   messages.appendChild(node);
+   messages.scrollTop=messages.scrollHeight;
+   return node;
+ };
+ const runQuestion=question=>{
+   const q=String(question||'').trim();
+   if(!q)return;
+   addMessage(q,'user');
+   input.value='';
+   send.disabled=true;
+   send.textContent='...';
+   const pending=addMessage('Estoy revisando el catálogo de MACATEX…','bot');
+   const finish=()=>{send.disabled=false;send.textContent='Enviar';};
+   if(typeof window.macatexObtenerCanastas!=='function'){
+     pending.textContent='El catálogo todavía se está inicializando. Intenta nuevamente en unos segundos.';
+     finish();return;
+   }
+   window.macatexObtenerCanastas().then(data=>{
+     const items=data.map(raw=>({
+       name:String(raw.nombre||raw['Nombre comercial']||'').trim(),
+       price:Number(String(raw.precioVigente??raw['Precio venta (S/)']??0).replace(',','.'))||0
+     })).filter(x=>x.name&&x.price>0);
+     const lower=q.toLocaleLowerCase('es-PE');
+     const budget=lower.match(/(?:menos de|hasta|menor(?:es)? a|por debajo de)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i);
+     if(/^(hola|buenas|buenos días|buenas tardes|buenas noches)$/i.test(lower)){
+       pending.textContent='¡Hola! Soy Maca, la asistente de MACATEX. Puedo ayudarte con nuestras canastas, precios y cotizaciones. ¿Qué deseas conocer?';
+     }else if(budget){
+       const limit=Number(budget[1].replace(',','.'));
+       const found=items.filter(x=>x.price<limit).sort((a,b)=>a.price-b.price);
+       pending.textContent=found.length
+         ?'Canastas por menos de S/ '+limit.toFixed(2)+':\n'+found.map(x=>'• '+x.name+' — S/ '+x.price.toFixed(2)).join('\n')
+         :'No encontré canastas por debajo de S/ '+limit.toFixed(2)+'.';
+     }else if(/cotizaci[oó]n|empresa|corporativ/i.test(lower)){
+       pending.textContent='Para preparar una cotización empresarial, indícanos la cantidad de canastas, el presupuesto aproximado y la fecha de entrega. También puedes usar el formulario “Cotizar para mi empresa” de la página.';
+     }else if(/ver canastas|mu[eé]strame las canastas|canastas disponibles/i.test(lower)){
+       pending.textContent=items.length
+         ?'Estas son las canastas publicadas:\n'+items.map(x=>'• '+x.name+' — S/ '+x.price.toFixed(2)).join('\n')
+         :'No hay canastas publicadas en este momento.';
+     }else{
+       pending.textContent='Puedo ayudarte a revisar las canastas y sus precios. Hay '+items.length+' opciones publicadas. Puedes indicar un presupuesto, por ejemplo: “Menos de S/ 200”, o pedir una cotización empresarial.';
+     }
+   }).catch(error=>{
+     console.warn('Maca: error al consultar catálogo',error);
+     pending.textContent='No pude consultar el catálogo en este momento. Intenta nuevamente.';
+   }).finally(finish);
+ };
+ quick.addEventListener('click',event=>{
+   const button=event.target.closest('button[data-q]');
+   if(!button)return;
+   event.preventDefault();
+   event.stopPropagation();
+   runQuestion(button.getAttribute('data-q'));
+ });
+ send.addEventListener('click',event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   runQuestion(input.value);
+ });
+ input.addEventListener('keydown',event=>{
+   if(event.key==='Enter'){
+     event.preventDefault();
+     event.stopPropagation();
+     runQuestion(input.value);
+   }
+ });
 })();
 </script>
 </body></html>

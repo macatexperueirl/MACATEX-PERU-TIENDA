@@ -749,6 +749,8 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto(?: total| por canasta| por persona)?(?: de| hasta)?|por persona(?: de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
        || text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
      const qtyMatch=text.match(/(?:para|somos|seremos|necesito|requiere)?\s*(\d+)\s*(?:trabajadores|colaboradores|personas|unidades|canastas|regalos|empleados)/i);
+     if(qtyMatch && !budgetMatch)context.budget=null;
+     if(qtyMatch && !/economica|economico|familiar|premium/.test(text))context.category=null;
      if(budgetMatch)context.budget=Number(budgetMatch[1].replace(',','.'));
      if(qtyMatch)context.quantity=Number(qtyMatch[1]);
      if(/economica|economico/.test(text))context.category='economica';
@@ -770,7 +772,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      });
      const filtered=items.filter(x=>(!context.category||x.category.includes(context.category))&&(!hasBudget||x.price<=context.budget));
      const sorted=arr=>arr.slice().sort((a,b)=>a.price-b.price);
-     const lines=arr=>arr.map(x=>'• '+x.name+' — '+money(x.price)+(x.status?' ('+x.status+')':'')).join('\\n');
+     const lines=arr=>arr.map(x=>'• '+x.name+' — '+money(x.price)+(x.status?' ('+x.status+')':'')).join('\n');
      if(greeting){
        context.lastIntent='saludo';
        pending.textContent='¡Hola! Soy Maca, la asistente de MACATEX. Puedo ayudarte a elegir canastas, revisar precios, comparar opciones y preparar cotizaciones. ¿Es para tu familia o para una empresa?';
@@ -795,14 +797,14 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        context.lastIntent='comparacion';
        const groups=['economica','familiar','premium'].map(cat=>({cat,items:sorted(items.filter(x=>x.category.includes(cat)))})).filter(g=>g.items.length);
        pending.textContent=groups.length
-         ?'Puedo comparar las presentaciones por los precios publicados:\\n'+groups.map(g=>g.cat.toUpperCase()+': desde '+money(g.items[0].price)+' hasta '+money(g.items[g.items.length-1].price)).join('\\n')+'\\nPara comparar el contenido exacto necesito las fichas de productos de cada canasta.'
+         ?'Puedo comparar las presentaciones por los precios publicados:\n'+groups.map(g=>g.cat.toUpperCase()+': desde '+money(g.items[0].price)+' hasta '+money(g.items[g.items.length-1].price)).join('\n')+'\nPara comparar el contenido exacto necesito las fichas de productos de cada canasta.'
          :'En el catálogo no encuentro categorías suficientes para hacer una comparación fiable. ¿Qué dos canastas quieres comparar?';
      }else if(hasBudget||context.category){
        context.lastIntent='recomendacion';
        const choices=sorted(filtered);
        if(choices.length){
          const best=choices.slice(0,5);
-         pending.textContent='Con '+(context.budget?'un presupuesto de hasta '+money(context.budget):'la presentación '+context.category)+' puedo mostrarte estas opciones'+(context.quantity?' para evaluar '+context.quantity+' unidades':'')+':\\n'+lines(best)+'\\n'+(choices.length>5?'Hay '+(choices.length-5)+' opciones adicionales dentro de esos criterios. ':'')+'¿Quieres que compare alguna en particular?';
+         pending.textContent='Con '+(context.budget?'un presupuesto de hasta '+money(context.budget):'la presentación '+context.category)+' puedo mostrarte estas opciones'+(context.quantity?' para evaluar '+context.quantity+' unidades':'')+':\n'+lines(best)+'\n'+(choices.length>5?'Hay '+(choices.length-5)+' opciones adicionales dentro de esos criterios. ':'')+'¿Quieres que compare alguna en particular?';
        }else{
          pending.textContent='No encuentro una canasta que coincida con '+(context.category?'la categoría '+context.category:'tu presupuesto')+'. ¿Podrías ajustar el presupuesto o considerar otra presentación?';
        }
@@ -811,7 +813,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        pending.textContent='“'+named.name+'” tiene un precio publicado de '+money(named.price)+'. '+(named.status?'Estado comercial: '+named.status+'. ':'')+'¿Quieres conocer otras opciones dentro de ese precio o solicitar una cotización?';
      }else if(listRequest){
        context.lastIntent='catalogo';
-       pending.textContent=items.length?'Estas son las canastas publicadas:\\n'+lines(sorted(items))+'\\nLos precios y la disponibilidad se confirman antes de registrar el pedido.':'No hay canastas publicadas en este momento.';
+       pending.textContent=items.length?'Estas son las canastas publicadas:\n'+lines(sorted(items))+'\nLos precios y la disponibilidad se confirman antes de registrar el pedido.':'No hay canastas publicadas en este momento.';
      }else if(priceQuestion){
        context.lastIntent='precio';
        pending.textContent='Puedo revisar precios del catálogo. ¿Tienes el nombre de una canasta o un presupuesto máximo para recomendarte opciones?';
@@ -819,7 +821,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        context.lastIntent='recomendacion';
        if(context.budget){
          const choices=sorted(items.filter(x=>x.price<=context.budget));
-         pending.textContent=choices.length?'Con el presupuesto que mencionaste ('+money(context.budget)+'), empezaría por estas opciones:\\n'+lines(choices.slice(0,4))+'\\n¿La compra es familiar o empresarial?':'No encuentro opciones dentro del presupuesto indicado. ¿Podemos ampliarlo un poco?';
+         pending.textContent=choices.length?'Con el presupuesto que mencionaste ('+money(context.budget)+'), empezaría por estas opciones:\n'+lines(choices.slice(0,4))+'\n¿La compra es familiar o empresarial?':'No encuentro opciones dentro del presupuesto indicado. ¿Podemos ampliarlo un poco?';
        }else{
          pending.textContent='Con gusto te recomiendo una. ¿Cuánto deseas invertir por canasta y cuántas necesitas? Así puedo filtrar las opciones del catálogo.';
        }

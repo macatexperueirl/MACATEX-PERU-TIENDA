@@ -739,7 +739,10 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        const chosen=named || (context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
        if(!chosen){
          context.lastIntent='agregar_carrito';
-         pending.textContent='¡Claro! ¿Qué canasta deseas agregar? Dime su nombre o elige una de las opciones que te mostré.';
+         const choices=sorted(filtered);
+         pending.textContent=choices.length
+           ?'¡Claro! 🎁 Estas son las opciones'+(context.category==='familiar'?' familiares':context.category==='premium'?' premium':context.category==='economica'?' económicas':'')+' disponibles en el catálogo:\n'+lines(choices)+'\n\n¿Cuál deseas agregar al carrito? Puedes indicarme el nombre o el precio.'
+           :'¡Claro! ¿Qué canasta deseas agregar? Dime su nombre o el precio publicado y te ayudo.';
        }else if(typeof window.macatexAgregarAlCarrito!=='function'){
          pending.textContent='El carrito todavía no está disponible. Puedes intentarlo desde la ficha de la canasta en la tienda.';
        }else{

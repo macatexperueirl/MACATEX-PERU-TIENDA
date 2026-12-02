@@ -287,7 +287,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
  }
  function toast(message){const el=$('cartToast');el.textContent=message;el.classList.add('show');clearTimeout(window.macatexToastTimer);window.macatexToastTimer=setTimeout(()=>el.classList.remove('show'),2600);}
  function add(code,quantity=1){const product=catalog[code];const qty=Number(quantity);if(!product||!Number.isInteger(qty)||qty<1||qty>500)return false;if(!cart[code])cart[code]={...product,qty:0};cart[code].qty+=qty;render();toast('✓ '+product.name+' agregada a tu solicitud. Cantidad: '+cart[code].qty);return true;}
- window.macatexAgregarAlCarrito=function(code,quantity){const key=String(code||'').trim();if(!/^MAC-\\d{3}$/.test(key))return {ok:false,error:'Código de canasta no válido.'};if(!add(key,quantity||1))return {ok:false,error:'No se pudo agregar la canasta.'};openCartPanel();return {ok:true,code:key,quantity:Number(quantity)||1};};
+ window.macatexAgregarAlCarrito=function(code,quantity){const key=String(code||'').trim();if(!/^MAC-\d{3}$/.test(key))return {ok:false,error:'Código de canasta no válido.'};if(!add(key,quantity||1))return {ok:false,error:'No se pudo agregar la canasta.'};openCartPanel();return {ok:true,code:key,quantity:Number(quantity)||1};};
  document.addEventListener('click',function(e){const b=e.target.closest('button.add-to-cart');if(!b)return;e.preventDefault();add(b.dataset.code);});
  const openCartPanel=()=>{$('cartBack').classList.add('open');render()}; window.macatexAbrirCarrito=openCartPanel; $('openCart').addEventListener('click',openCartPanel); $('floatingCart').addEventListener('click',openCartPanel);$('closeCart').addEventListener('click',()=>$('cartBack').classList.remove('open'));$('cartBack').addEventListener('click',e=>{if(e.target===$('cartBack'))$('cartBack').classList.remove('open')});
  document.addEventListener('change',e=>{if(e.target.matches('input[name="macatexPaymentMode"]'))render();});
@@ -719,9 +719,13 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
          :'No encontré canastas '+(strictBudget?'por debajo de ':'hasta ')+money(limit)+'. Puedo mostrarte opciones de mayor precio.';
        return;
      }
+     const queryWords=text.split(/[^a-z0-9]+/).filter(Boolean);
+     const genericWords=['canasta','canastas','familiar','familiares','economica','economicas','economico','premium','especial','navidena','navidenas','quiero','comprar','una','de','soles','precio'];
      const named=items.find(x=>{
        const productName=norm(x.name);
-       return text.includes(productName) || productName.split(' ').filter(w=>w.length>5 && !['canasta','especial','tradicional','seleccion'].includes(w)).some(w=>text.split(/[^a-z0-9]+/).includes(w));
+       if(text.includes(productName)) return true;
+       const distinctive=productName.split(/[^a-z0-9]+/).filter(w=>w.length>3&&!genericWords.includes(w));
+       return distinctive.length>0 && distinctive.every(w=>queryWords.includes(w));
      }) || (exactPrice!==null?items.find(x=>Math.abs(x.price-exactPrice)<0.01):null);
      if(named){context.selectedCode=named.code;context.selectedName=named.name;}
      else if(exactPrice!==null){context.selectedCode=null;context.selectedName=null;}

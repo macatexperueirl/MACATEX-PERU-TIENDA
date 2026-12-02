@@ -373,6 +373,15 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
       resolve(data);
     }));
   };
+  window.macatexObtenerDetalle=function(code){
+    const key=String(code||'').trim();
+    const detailCode=(map[key]&&map[key].inventoryCode)||key.replace(/^CAN-/,'MAC-');
+    return new Promise((resolve,reject)=>jsonp({tipo:'detalle',codigo:detailCode},(err,data)=>{
+      if(err)return reject(err);
+      if(!Array.isArray(data))return reject(new Error('Respuesta de detalle no válida'));
+      resolve(data);
+    }));
+  };
   let addedDynamicCard=false;
   function makeAdditionalCard(c,ui){
     const code=String(c.codigoCanasta||'');
@@ -679,6 +688,16 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const alternatives=/alternativas|dame opciones|otras opciones|que opciones|recomiend|sugier/.test(text);
      const exactPriceMatch=text.match(/(?:de|por|a)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)||text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
      const exactPrice=exactPriceMatch?Number(exactPriceMatch[1].replace(',','.')):null;
+     if(budgetMatch){
+       const limit=Number(budgetMatch[1].replace(',','.'));
+       const choices=items.filter(x=>strictBudget?x.price<limit:x.price<=limit).sort((a,b)=>a.price-b.price);
+       context.lastIntent='presupuesto';
+       context.budget=limit;
+       pending.textContent=choices.length
+         ?'Estas son las canastas que cumplen tu presupuesto de '+(strictBudget?'menos de ':'hasta ')+money(limit)+':\n'+choices.map(x=>'• '+x.name+' — '+money(x.price)+(x.status?' ('+x.status+')':'')).join('\n')+'\n\n¿Cuál te gustaría revisar?'
+         :'No encontré canastas '+(strictBudget?'por debajo de ':'hasta ')+money(limit)+'. Puedo mostrarte opciones de mayor precio.';
+       return;
+     }
      const named=items.find(x=>{
        const productName=norm(x.name);
        return text.includes(productName) || productName.split(' ').filter(w=>w.length>5 && !['canasta','especial','tradicional','seleccion'].includes(w)).some(w=>text.split(/[^a-z0-9]+/).includes(w));
@@ -695,7 +714,8 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        pending.textContent='¡Perfecto! Tomo como referencia '+context.quantity+' canastas para tu equipo. ¿Qué presupuesto tienes por cada canasta? Si tienes un presupuesto total para las '+context.quantity+' unidades, también puedes indicármelo y calculamos el valor referencial por unidad. Si aún no lo defines, puedo mostrarte alternativas económicas, familiares y premium.';
      }else if(quote){
        context.lastIntent='cotizacion';
-       pending.textContent='¡Claro! Te ayudo con la cotización. Para orientarte necesito conocer la cantidad de canastas, el presupuesto por unidad o total y la fecha y distrito de entrega. '+(context.quantity?'Entiendo que estás considerando '+context.quantity+' unidades. ':'')+(context.budget?'También tengo presente tu presupuesto de '+money(context.budget)+'. ':'')+'Puedes completar el formulario “Cotizar para mi empresa” para enviar la solicitud al equipo MACATEX.';
+       if(!budgetMatch)context.budget=null;
+       pending.textContent='¡Claro! Te ayudo con la cotización. Para orientarte necesito conocer la cantidad de canastas, el presupuesto por unidad o total y la fecha y distrito de entrega. '+(context.quantity?'Entiendo que estás considerando '+context.quantity+' unidades. ':'')+(budgetMatch?'También tengo presente el presupuesto que acabas de indicar: '+money(context.budget)+'. ':'')+'Puedes completar el formulario “Cotizar para mi empresa” para enviar la solicitud al equipo MACATEX.';
      }else if(delivery){
        context.lastIntent='entrega';
        pending.textContent='Podemos revisar tu solicitud de entrega. Para confirmar condiciones necesito el distrito o dirección de destino, la fecha requerida y la cantidad de canastas. No quiero darte un plazo o costo de envío sin validarlo con el equipo MACATEX.';
@@ -706,32 +726,18 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
          pending.textContent='Claro. ¿De cuál canasta quieres conocer el contenido? Puedes indicarme su nombre o precio.';
        }else{
          pending.textContent='Estoy consultando los productos de “'+selected.name+'”…';
-         const callback='macaDetalle_'+Date.now()+'_'+Math.floor(Math.random()*10000);
-         const detailCode=String(selected.code||'').replace(/^CAN-/,'MAC-');
-         const script=document.createElement('script');
-         let settled=false;
-         const cleanup=()=>{delete window[callback];if(script.parentNode)script.parentNode.removeChild(script);};
-         const timer=setTimeout(()=>{
-           if(settled)return;settled=true;cleanup();
-           pending.textContent='No pude recuperar el detalle de productos de “'+selected.name+'” en este momento. Intenta nuevamente.';
-         },12000);
-         window[callback]=data=>{
-           if(settled)return;settled=true;clearTimeout(timer);cleanup();
-           if(!Array.isArray(data)||!data.length){
-             pending.textContent='La ficha de “'+selected.name+'” todavía no devuelve productos publicados. Debemos revisar sus registros en DETALLE_CANASTAS.';
-             return;
-           }
+         if(typeof window.macatexObtenerDetalle!=='function'){
+           pending.textContent='No está disponible la consulta de detalle en este momento. Puedes abrir la ficha de la canasta en el catálogo de la tienda.';
+           return;
+         }
+         window.macatexObtenerDetalle(selected.code).then(data=>{
+           if(!Array.isArray(data)||!data.length){pending.textContent='La ficha de “'+selected.name+'” no devuelve productos publicados. El catálogo debe confirmar el código y los registros de DETALLE_CANASTAS.';return;}
            const products=data.map(p=>{
-             const name=String(p.nombre||p.producto||'').trim();
-             const brand=String(p.marca||'').trim();
-             const presentation=String(p.presentacion||'').trim();
-             const qty=String(p.cantidad||'').trim();
+             const name=String(p.nombre||p.producto||'').trim(),brand=String(p.marca||'').trim(),presentation=String(p.presentacion||'').trim(),qty=String(p.cantidad||'').trim();
              return '• '+name+(brand?' · '+brand:'')+(presentation?' · '+presentation:'')+(qty?' — '+qty+' ud.':'');
            }).filter(line=>line!=='• ');
-           pending.textContent=products.length
-             ?'Estos son los productos registrados para “'+selected.name+'”:\n'+products.join('\n')+'\nEl contenido está sujeto a disponibilidad. Cualquier sustitución se consultará previamente.'
-             :'La ficha de “'+selected.name+'” no contiene nombres de productos legibles. Debemos revisar DETALLE_CANASTAS.';
-         };
+           pending.textContent=products.length?'Estos son los productos registrados para “'+selected.name+'”:\n'+products.join('\n')+'\nEl contenido está sujeto a disponibilidad. Cualquier sustitución se consultará previamente.':'La ficha de “'+selected.name+'” no contiene nombres de productos legibles. Debemos revisar DETALLE_CANASTAS.';
+         }).catch(error=>{console.warn('Maca detalle:',error);pending.textContent='No pude recuperar el detalle de productos de “'+selected.name+'”. La consulta al inventario no respondió correctamente. Intenta nuevamente.';});
          script.onerror=()=>{
            if(settled)return;settled=true;clearTimeout(timer);cleanup();
            pending.textContent='No se pudo conectar con la ficha de productos de “'+selected.name+'”. Intenta nuevamente.';

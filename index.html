@@ -746,9 +746,9 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        status:String(raw.estado||raw['Estado comercial']||'').trim()
      })).filter(x=>x.name&&x.price>0);
      const text=norm(q);
-     const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto de|presupuesto hasta|por|aproximadamente)\\s*(?:s\\/?\\.?\\s*)?(\\d+(?:[.,]\\d+)?)/i)
-       || text.match(/s\\/?\\.?\\s*(\\d+(?:[.,]\\d+)?)/i);
-     const qtyMatch=text.match(/(\\d+)\\s*(?:trabajadores|colaboradores|personas|unidades|canastas|regalos|empleados)/i);
+     const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto de|presupuesto hasta|por|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
+       || text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
+     const qtyMatch=text.match(/(\d+)\s*(?:trabajadores|colaboradores|personas|unidades|canastas|regalos|empleados)/i);
      if(budgetMatch)context.budget=Number(budgetMatch[1].replace(',','.'));
      if(qtyMatch)context.quantity=Number(qtyMatch[1]);
      if(/economica|economico/.test(text))context.category='economica';

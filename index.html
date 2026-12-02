@@ -383,11 +383,19 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
   }
   // API pública para que Maca consulte el mismo catálogo vivo que alimenta las tarjetas.
   window.macatexObtenerCanastas=function(){
-    return new Promise((resolve,reject)=>jsonp({tipo:'canastas'},(err,data)=>{
-      if(err)return reject(err);
-      if(!Array.isArray(data))return reject(new Error('Respuesta de catálogo no válida'));
-      resolve(data);
-    }));
+    return new Promise((resolve,reject)=>{
+      const attempt=(number)=>{
+        jsonp({tipo:'canastas'},(err,data)=>{
+          if(err){
+            if(number<2){setTimeout(()=>attempt(number+1),900);return;}
+            reject(err);return;
+          }
+          if(!Array.isArray(data)){reject(new Error('Respuesta de catálogo no válida'));return;}
+          resolve(data);
+        });
+      };
+      attempt(1);
+    });
   };
   window.macatexObtenerDetalle=function(code){
     const key=String(code||'').trim();
@@ -670,6 +678,19 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
    send.textContent='...';
    const pending=addMessage('Estoy revisando el catálogo de MACATEX…','bot');
    const finish=()=>{send.disabled=false;send.textContent='Enviar';};
+   const quickText=norm(q);
+   const quickLocation=/tienda|direccion|ubicacion|local fisico|tienda fisica|recoger|recojo|retiro|punto fisico|tienen local/.test(quickText);
+   if(quickLocation){
+     context.lastIntent='ubicacion_entrega';
+     pending.textContent='¡Claro! 😊 MACATEX trabaja mediante pedidos digitales y entregas coordinadas. Actualmente no contamos con una tienda física para atención al público ni recojo presencial. Una vez confirmado tu pedido, coordinaremos contigo el lugar, la fecha y las condiciones de entrega. 🎁';
+     finish();return;
+   }
+   if(context.lastIntent==='ubicacion_entrega' && /^[a-zñ ]{3,30}$/.test(quickText) && !/^(hola|gracias|si|no|ok|claro)$/.test(quickText)){
+     context.deliveryDistrict=q.trim();
+     context.lastIntent='entrega';
+     pending.textContent='Gracias. Tomo '+q.trim()+' como distrito de entrega. 😊 Como MACATEX trabaja con entregas coordinadas y no cuenta con recojo en tienda, podemos confirmar la cobertura, fecha y costo de envío con el equipo. ¿Para qué fecha y cuántas canastas necesitas la entrega?';
+     finish();return;
+   }
    if(typeof window.macatexObtenerCanastas!=='function'){
      pending.textContent='El catálogo todavía se está inicializando. Intenta nuevamente en unos segundos.';
      finish();return;

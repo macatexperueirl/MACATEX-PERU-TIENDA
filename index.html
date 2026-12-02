@@ -794,8 +794,11 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      }else if(availability && (named || exactPrice!==null)){
        context.lastIntent='disponibilidad';
        pending.textContent=named
-         ?'“'+named.name+'” figura con estado '+(named.status||'sin estado publicado')+' en el catálogo. La disponibilidad final debe confirmarse antes de registrar el pedido.'
+         ?'“'+named.name+'” tiene un precio publicado de '+money(named.price)+' y figura con estado '+(named.status||'sin estado publicado')+'. La disponibilidad final debe confirmarse antes de registrar el pedido.'
          :'Puedo revisar el estado publicado de una canasta. ¿Qué nombre de canasta te interesa? La disponibilidad final se confirma antes del pedido.';
+     }else if(exactPrice!==null && named){
+       context.lastIntent='producto';
+       pending.textContent='La opción que coincide con '+money(exactPrice)+' es “'+named.name+'”. Figura con estado '+(named.status||'sin estado publicado')+'. ¿Quieres revisar su contenido o consultar por varias unidades?';
      }else if(compare){
        context.lastIntent='comparacion';
        const groups=['economica','familiar','premium'].map(cat=>({cat,items:sorted(items.filter(x=>x.category.includes(cat)))})).filter(g=>g.items.length);

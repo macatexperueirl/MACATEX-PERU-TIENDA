@@ -738,12 +738,6 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
            }).filter(line=>line!=='• ');
            pending.textContent=products.length?'Estos son los productos registrados para “'+selected.name+'”:\n'+products.join('\n')+'\nEl contenido está sujeto a disponibilidad. Cualquier sustitución se consultará previamente.':'La ficha de “'+selected.name+'” no contiene nombres de productos legibles. Debemos revisar DETALLE_CANASTAS.';
          }).catch(error=>{console.warn('Maca detalle:',error);pending.textContent='No pude recuperar el detalle de productos de “'+selected.name+'”. La consulta al inventario no respondió correctamente. Intenta nuevamente.';});
-         script.onerror=()=>{
-           if(settled)return;settled=true;clearTimeout(timer);cleanup();
-           pending.textContent='No se pudo conectar con la ficha de productos de “'+selected.name+'”. Intenta nuevamente.';
-         };
-         script.src=API+'?'+new URLSearchParams({tipo:'detalle',codigo:detailCode,callback:callback,t:String(Date.now())}).toString();
-         document.head.appendChild(script);
        }
      }else if(availability && (named || exactPrice!==null)){
        context.lastIntent='disponibilidad';

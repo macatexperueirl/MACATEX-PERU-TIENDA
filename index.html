@@ -774,6 +774,9 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      if(greeting){
        context.lastIntent='saludo';
        pending.textContent='¡Hola! Soy Maca, la asistente de MACATEX. Puedo ayudarte a elegir canastas, revisar precios, comparar opciones y preparar cotizaciones. ¿Es para tu familia o para una empresa?';
+     }else if(qtyMatch && !budgetMatch && !context.category){
+       context.lastIntent='cantidad';
+       pending.textContent='¡Perfecto! Tomo como referencia '+context.quantity+' canastas para tus trabajadores. Para recomendarte opciones, ¿qué presupuesto tienes pensado por cada canasta? Si aún no lo defines, puedo mostrarte alternativas económicas, familiares y premium.';
      }else if(quote){
        context.lastIntent='cotizacion';
        pending.textContent='¡Claro! Te ayudo con la cotización. Para orientarte necesito conocer la cantidad de canastas, el presupuesto por unidad o total y la fecha y distrito de entrega. '+(context.quantity?'Entiendo que estás considerando '+context.quantity+' unidades. ':'')+(context.budget?'También tengo presente tu presupuesto de '+money(context.budget)+'. ':'')+'Puedes completar el formulario “Cotizar para mi empresa” para enviar la solicitud al equipo MACATEX.';
@@ -803,9 +806,6 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        }else{
          pending.textContent='No encuentro una canasta que coincida con '+(context.category?'la categoría '+context.category:'tu presupuesto')+'. ¿Podrías ajustar el presupuesto o considerar otra presentación?';
        }
-     }else if(qtyMatch && !named){
-       context.lastIntent='cantidad';
-       pending.textContent='¡Perfecto! Tomo como referencia '+context.quantity+' canastas para tus trabajadores. Para recomendarte opciones adecuadas, ¿qué presupuesto tienes pensado por cada canasta? También puedo mostrarte alternativas económicas, familiares y premium.';
      }else if(named){
        context.lastIntent='producto';
        pending.textContent='“'+named.name+'” tiene un precio publicado de '+money(named.price)+'. '+(named.status?'Estado comercial: '+named.status+'. ':'')+'¿Quieres conocer otras opciones dentro de ese precio o solicitar una cotización?';

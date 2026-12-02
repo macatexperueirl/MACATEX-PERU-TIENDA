@@ -698,6 +698,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const greeting=/^(hola|buenas|buenos dias|buenas tardes|buenas noches|buen dia|que tal)$/.test(text);
      const quote=/cotizacion|cotizar|empresa|corporativ|mayorista|por mayor/.test(text);
      const delivery=/entrega|envio|delivery|despacho|llega|reparto/.test(text);
+     const locationQuery=/tienda|direccion|ubicacion|local fisico|tienda fisica|recoger|recojo|retiro|punto de entrega|punto fisico/.test(text);
      const content=/contenido|incluye|incluida|productos|que trae|que contiene|detalle/.test(text);
      const affirmative=/^(si|sí|claro|por favor|de acuerdo|ok|okay)$/.test(text);
      const payment=/yape|plin|pago|pagos|pagar|deposito|transferencia|cuenta bancaria|numero.*pagar|a que numero/.test(text) || (affirmative && context.lastIntent==='cantidad_producto');
@@ -790,7 +791,10 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        context.lastIntent='cotizacion';
        if(!budgetMatch)context.budget=null;
        pending.textContent='¡Claro! Te ayudo con la cotización. Para orientarte necesito conocer la cantidad de canastas, el presupuesto por unidad o total y la fecha y distrito de entrega. '+(context.quantity?'Entiendo que estás considerando '+context.quantity+' unidades. ':'')+(budgetMatch?'También tengo presente el presupuesto que acabas de indicar: '+money(context.budget)+'. ':'')+'Puedes completar el formulario “Cotizar para mi empresa” para enviar la solicitud al equipo MACATEX.';
-     }else if(delivery){
+     }else if(locationQuery){
+       context.lastIntent='ubicacion_entrega';
+       pending.textContent='¡Claro! 😊 MACATEX trabaja mediante pedidos digitales y entregas coordinadas. Actualmente no contamos con una tienda física para atención al público ni recojo presencial. Una vez confirmado tu pedido, coordinaremos contigo el lugar, la fecha y las condiciones de entrega. 🎁';
+
        context.lastIntent='entrega';
        pending.textContent='Podemos revisar tu solicitud de entrega. Para confirmar condiciones necesito el distrito o dirección de destino, la fecha requerida y la cantidad de canastas. No quiero darte un plazo o costo de envío sin validarlo con el equipo MACATEX.';
      }else if(content || (/^(es posible|y el contenido|me puedes decir|puedes decirme|si|sí)$/.test(text) && context.lastIntent==='producto')){

@@ -722,7 +722,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
    return node;
  };
  const context={budget:null,quantity:null,category:null,lastIntent:null};
- const norm=value=>String(value||'').toLocaleLowerCase('es-PE').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+ const norm=value=>String(value||'').toLocaleLowerCase('es-PE').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const money=n=>'S/ '+n.toFixed(2);
  const runQuestion=question=>{
    const q=String(question||'').trim();
@@ -746,9 +746,9 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        status:String(raw.estado||raw['Estado comercial']||'').trim()
      })).filter(x=>x.name&&x.price>0);
      const text=norm(q);
-     const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto de|presupuesto hasta|por|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
+     const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto(?: total| por canasta| por persona)?(?: de| hasta)?|por persona(?: de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
        || text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
-     const qtyMatch=text.match(/(\d+)\s*(?:trabajadores|colaboradores|personas|unidades|canastas|regalos|empleados)/i);
+     const qtyMatch=text.match(/(?:para|somos|seremos|necesito|requiere)?\s*(\d+)\s*(?:trabajadores|colaboradores|personas|unidades|canastas|regalos|empleados)/i);
      if(budgetMatch)context.budget=Number(budgetMatch[1].replace(',','.'));
      if(qtyMatch)context.quantity=Number(qtyMatch[1]);
      if(/economica|economico/.test(text))context.category='economica';
@@ -776,7 +776,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        pending.textContent='¡Hola! Soy Maca, la asistente de MACATEX. Puedo ayudarte a elegir canastas, revisar precios, comparar opciones y preparar cotizaciones. ¿Es para tu familia o para una empresa?';
      }else if(qtyMatch && !budgetMatch && !context.category){
        context.lastIntent='cantidad';
-       pending.textContent='¡Perfecto! Tomo como referencia '+context.quantity+' canastas para tus trabajadores. Para recomendarte opciones, ¿qué presupuesto tienes pensado por cada canasta? Si aún no lo defines, puedo mostrarte alternativas económicas, familiares y premium.';
+       pending.textContent='¡Perfecto! Tomo como referencia '+context.quantity+' canastas para tu equipo. ¿Qué presupuesto tienes por cada canasta? Si tienes un presupuesto total para las '+context.quantity+' unidades, también puedes indicármelo y calculamos el valor referencial por unidad. Si aún no lo defines, puedo mostrarte alternativas económicas, familiares y premium.';
      }else if(quote){
        context.lastIntent='cotizacion';
        pending.textContent='¡Claro! Te ayudo con la cotización. Para orientarte necesito conocer la cantidad de canastas, el presupuesto por unidad o total y la fecha y distrito de entrega. '+(context.quantity?'Entiendo que estás considerando '+context.quantity+' unidades. ':'')+(context.budget?'También tengo presente tu presupuesto de '+money(context.budget)+'. ':'')+'Puedes completar el formulario “Cotizar para mi empresa” para enviar la solicitud al equipo MACATEX.';

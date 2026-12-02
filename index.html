@@ -375,9 +375,8 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
   };
   window.macatexObtenerDetalle=function(code){
     const key=String(code||'').trim();
-    // DETALLE_CANASTAS identifica la canasta con CAN-xxx; PRODUCTOS usa MAC-xxx.
-    // No convertir el código de la canasta al código del producto.
-    const detailCode=key.replace(/^MAC-/,'CAN-');
+    // CANASTAS usa CAN-xxx; DETALLE_CANASTAS usa MAC-xxx. La conversión es interna.
+    const detailCode=(map[key]&&map[key].inventoryCode)||(key.startsWith('MAC-')?key:key.replace(/^CAN-/,'MAC-'));
     return new Promise((resolve,reject)=>jsonp({tipo:'detalle',codigo:detailCode},(err,data)=>{
       if(err)return reject(err);
       if(!Array.isArray(data))return reject(new Error('Respuesta de detalle no válida'));
@@ -582,7 +581,9 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      }).filter(x=>x.name&&x.price>0);
      const money=n=>'S/ '+n.toFixed(2);
      const budgetMatch=q.match(/(?:menos de|hasta|menor(?:es)? a|por debajo de)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i);
-     if(budgetMatch){
+     // Si el cliente pide el contenido de una canasta por precio, ese precio identifica
+     // una canasta; no debe activar el filtro general de presupuesto.
+     if(budgetMatch && !content){
        const limit=Number(budgetMatch[1].replace(',','.'));
        const found=items.filter(x=>x.price<limit).sort((x,y)=>x.price-y.price);
        pending.textContent=found.length

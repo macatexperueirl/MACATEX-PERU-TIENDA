@@ -683,6 +683,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const quote=/cotizacion|cotizar|empresa|corporativ|mayorista|por mayor/.test(text);
      const delivery=/entrega|envio|delivery|despacho|llega|reparto/.test(text);
      const content=/contenido|incluye|incluida|productos|que trae|que contiene|detalle/.test(text);
+     const payment=/yape|plin|pago|pagos|pagar|deposito|transferencia|cuenta bancaria|numero.*pagar|a que numero/.test(text);
      const compare=/compar|diferencia|mejor entre|cual conviene/.test(text);
      const recommend=/recomiend|sugier|cual elijo|cual me conviene|cual me recomiendas|que opcion/.test(text);
      const availability=/disponibilidad|disponible|stock|agotad|tienen/.test(text);
@@ -691,7 +692,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const alternatives=/alternativas|dame opciones|otras opciones|que opciones|recomiend|sugier/.test(text);
      const exactPriceMatch=text.match(/(?:de|por|a)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)||text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
      const exactPrice=exactPriceMatch?Number(exactPriceMatch[1].replace(',','.')):null;
-     if(budgetMatch){
+     if(budgetMatch && !qtyMatch && !payment && !content){
        const limit=Number(budgetMatch[1].replace(',','.'));
        const choices=items.filter(x=>strictBudget?x.price<limit:x.price<=limit).sort((a,b)=>a.price-b.price);
        context.lastIntent='presupuesto';
@@ -706,13 +707,30 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        return text.includes(productName) || productName.split(' ').filter(w=>w.length>5 && !['canasta','especial','tradicional','seleccion'].includes(w)).some(w=>text.split(/[^a-z0-9]+/).includes(w));
      }) || (exactPrice!==null?items.find(x=>Math.abs(x.price-exactPrice)<0.01):null);
      if(named){context.selectedCode=named.code;context.selectedName=named.name;}
+     else if(exactPrice!==null){context.selectedCode=null;context.selectedName=null;}
      const filtered=items.filter(x=>(!context.category||x.category.includes(context.category))&&(!hasBudget||(strictBudget?x.price<context.budget:x.price<=context.budget)));
      const sorted=arr=>arr.slice().sort((a,b)=>a.price-b.price);
      const lines=arr=>arr.map(x=>'• '+x.name+' — '+money(x.price)+(x.status?' ('+x.status+')':'')).join('\n');
      if(greeting){
        context.lastIntent='saludo';
        pending.textContent='¡Hola! Soy Maca, la asistente de MACATEX. Puedo ayudarte a elegir canastas, revisar precios, comparar opciones y preparar cotizaciones. ¿Es para tu familia o para una empresa?';
-     }else if(qtyMatch && !budgetMatch && !context.category){
+     }else if(payment){
+        context.lastIntent='pago';
+        const chosen=named || (exactPrice===null && context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
+        const qty=context.quantity||1;
+        if(chosen){
+          const total=Math.round(chosen.price*qty*100)/100;
+          const advance=Math.round(total*0.5*100)/100;
+          pending.textContent='¡Claro! Para '+qty+' '+(qty===1?'canasta':'canastas')+' “'+chosen.name+'”, el precio publicado es '+money(chosen.price)+' por unidad.\\nTotal referencial: '+money(total)+'.\\nAdelanto del 50%: '+money(advance)+'.\\nSaldo pendiente: '+money(total-advance)+'.\\n\\nPuedes pagar por Yape al número 930 523 654 (titular: Noemi Bilma Castro Martinez). También aceptamos Plin y transferencia bancaria. Primero envía tu solicitud y espera que MACATEX confirme disponibilidad, precio final y entrega; recién entonces realiza el adelanto y envía la constancia por WhatsApp. El pedido queda confirmado cuando verifiquemos el abono.';
+        }else{
+          pending.textContent='Puedes realizar el pago por Yape al número 930 523 654 (titular: Noemi Bilma Castro Martinez). También aceptamos Plin y transferencia bancaria. Si todavía no hemos confirmado qué canasta deseas, dime el nombre o precio y la cantidad para calcular el importe. Antes de pagar, espera la confirmación de disponibilidad y precio final de MACATEX; luego envía la constancia por WhatsApp.';
+        }
+      }else if(qtyMatch && named){
+        context.lastIntent='cantidad_producto';
+        const total=Math.round(named.price*context.quantity*100)/100;
+        const advance=Math.round(total*0.5*100)/100;
+        pending.textContent='¡Perfecto! Identifiqué “'+named.name+'” a '+money(named.price)+' por unidad. Para '+context.quantity+' canastas, el total referencial es '+money(total)+'. El adelanto del 50% sería '+money(advance)+' y el saldo '+money(total-advance)+'. ¿Deseas que te indique cómo realizar el pago y coordinar el pedido?';
+      }else if(qtyMatch && !budgetMatch && !context.category){
        context.lastIntent='cantidad';
        pending.textContent='¡Perfecto! Tomo como referencia '+context.quantity+' canastas para tu equipo. ¿Qué presupuesto tienes por cada canasta? Si tienes un presupuesto total para las '+context.quantity+' unidades, también puedes indicármelo y calculamos el valor referencial por unidad. Si aún no lo defines, puedo mostrarte alternativas económicas, familiares y premium.';
      }else if(quote){
@@ -724,9 +742,10 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        pending.textContent='Podemos revisar tu solicitud de entrega. Para confirmar condiciones necesito el distrito o dirección de destino, la fecha requerida y la cantidad de canastas. No quiero darte un plazo o costo de envío sin validarlo con el equipo MACATEX.';
      }else if(content || (/^(es posible|y el contenido|me puedes decir|puedes decirme|si|sí)$/.test(text) && context.lastIntent==='producto')){
        context.lastIntent='contenido';
-       const selected=named || (context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
+       const selected=named || (exactPrice===null && context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
        if(!selected){
-         pending.textContent='Claro. ¿De cuál canasta quieres conocer el contenido? Puedes indicarme su nombre o precio.';
+         const near=exactPrice!==null?items.slice().sort((a,b)=>Math.abs(a.price-exactPrice)-Math.abs(b.price-exactPrice)).slice(0,3):[];
+         pending.textContent=exactPrice!==null?'No encuentro una canasta publicada exactamente a '+money(exactPrice)+'. '+(near.length?'Estas son algunas opciones cercanas:\\n'+lines(near):'')+'\\n¿Quieres revisar alguna de estas opciones?':'Claro. ¿De cuál canasta quieres conocer el contenido? Puedes indicarme su nombre o precio.';
        }else{
          pending.textContent='Estoy consultando los productos de “'+selected.name+'”…';
          if(typeof window.macatexObtenerDetalle!=='function'){
@@ -737,7 +756,9 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
            if(!Array.isArray(data)||!data.length){pending.textContent='La ficha de “'+selected.name+'” no devuelve productos publicados. El catálogo debe confirmar el código y los registros de DETALLE_CANASTAS.';return;}
            const products=data.map(p=>{
              const name=String(p.nombre||p.producto||'').trim(),brand=String(p.marca||'').trim(),presentation=String(p.presentacion||'').trim(),qty=String(p.cantidad||'').trim();
-             return '• '+name+(brand?' · '+brand:'')+(presentation?' · '+presentation:'')+(qty?' — '+qty+' ud.':'');
+             const presentationHasQty=/\\b\\d+(?:[.,]\\d+)?\\s*(?:ud|unid|unidad(?:es)?)\\.?\\s*$/i.test(presentation);
+             const confirmedName=name && !/producto por confirmar|por confirmar|pendiente de confirmar/i.test(name);
+             return confirmedName?'• '+name+(brand?' · '+brand:'')+(presentation?' · '+presentation:'')+(qty&&!presentationHasQty?' — '+qty+' ud.':''):'';
            }).filter(line=>line!=='• ');
            pending.textContent=products.length?'Estos son los productos registrados para “'+selected.name+'”:\n'+products.join('\n')+'\nEl contenido está sujeto a disponibilidad. Cualquier sustitución se consultará previamente.':'La ficha de “'+selected.name+'” no contiene nombres de productos legibles. Debemos revisar DETALLE_CANASTAS.';
          }).catch(error=>{console.warn('Maca detalle:',error);pending.textContent='No pude recuperar el detalle de productos de “'+selected.name+'”. La consulta al inventario no respondió correctamente. Intenta nuevamente.';});

@@ -764,7 +764,10 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const availability=/disponibilidad|disponible|stock|agotad/.test(text);
      const priceQuestion=/precio|cuanto cuesta|cuanto vale|costo/.test(text);
      const listRequest=/ver canastas|muestrame|mostrar|catalogo|opciones disponibles|lista de canastas/.test(text);
-     const named=items.find(x=>norm(x.name).split(' ').filter(w=>w.length>3).some(w=>text.includes(w)));
+     const named=items.find(x=>{
+       const productName=norm(x.name);
+       return text.includes(productName) || productName.split(' ').filter(w=>w.length>5 && !['canasta','especial','tradicional','seleccion'].includes(w)).some(w=>text.split(/[^a-z0-9]+/).includes(w));
+     });
      const filtered=items.filter(x=>(!context.category||x.category.includes(context.category))&&(!hasBudget||x.price<=context.budget));
      const sorted=arr=>arr.slice().sort((a,b)=>a.price-b.price);
      const lines=arr=>arr.map(x=>'• '+x.name+' — '+money(x.price)+(x.status?' ('+x.status+')':'')).join('\\n');
@@ -800,6 +803,9 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        }else{
          pending.textContent='No encuentro una canasta que coincida con '+(context.category?'la categoría '+context.category:'tu presupuesto')+'. ¿Podrías ajustar el presupuesto o considerar otra presentación?';
        }
+     }else if(qtyMatch && !named){
+       context.lastIntent='cantidad';
+       pending.textContent='¡Perfecto! Tomo como referencia '+context.quantity+' canastas para tus trabajadores. Para recomendarte opciones adecuadas, ¿qué presupuesto tienes pensado por cada canasta? También puedo mostrarte alternativas económicas, familiares y premium.';
      }else if(named){
        context.lastIntent='producto';
        pending.textContent='“'+named.name+'” tiene un precio publicado de '+money(named.price)+'. '+(named.status?'Estado comercial: '+named.status+'. ':'')+'¿Quieres conocer otras opciones dentro de ese precio o solicitar una cotización?';

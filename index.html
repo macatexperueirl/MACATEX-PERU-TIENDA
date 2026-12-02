@@ -794,7 +794,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      }else if(locationQuery){
        context.lastIntent='ubicacion_entrega';
        pending.textContent='¡Claro! 😊 MACATEX trabaja mediante pedidos digitales y entregas coordinadas. Actualmente no contamos con una tienda física para atención al público ni recojo presencial. Una vez confirmado tu pedido, coordinaremos contigo el lugar, la fecha y las condiciones de entrega. 🎁';
-
+     }else if(delivery){
        context.lastIntent='entrega';
        pending.textContent='Podemos revisar tu solicitud de entrega. Para confirmar condiciones necesito el distrito o dirección de destino, la fecha requerida y la cantidad de canastas. No quiero darte un plazo o costo de envío sin validarlo con el equipo MACATEX.';
      }else if(content || (/^(es posible|y el contenido|me puedes decir|puedes decirme|si|sí)$/.test(text) && context.lastIntent==='producto')){

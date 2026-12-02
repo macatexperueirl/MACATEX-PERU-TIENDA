@@ -375,7 +375,9 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
   };
   window.macatexObtenerDetalle=function(code){
     const key=String(code||'').trim();
-    const detailCode=(map[key]&&map[key].inventoryCode)||key.replace(/^CAN-/,'MAC-');
+    // DETALLE_CANASTAS identifica la canasta con CAN-xxx; PRODUCTOS usa MAC-xxx.
+    // No convertir el código de la canasta al código del producto.
+    const detailCode=key.replace(/^MAC-/,'CAN-');
     return new Promise((resolve,reject)=>jsonp({tipo:'detalle',codigo:detailCode},(err,data)=>{
       if(err)return reject(err);
       if(!Array.isArray(data))return reject(new Error('Respuesta de detalle no válida'));

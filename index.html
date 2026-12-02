@@ -602,7 +602,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
   <header id="maca-head"><div><strong>🎄 Maca · MACATEX</strong><small>Asistente de canastas navideñas</small></div><button id="maca-close" type="button" aria-label="Cerrar">×</button></header>
   <div id="maca-messages"><div class="maca-msg bot">¡Hola! Soy Maca, la asistente de MACATEX. 🎁 Puedo ayudarte a conocer nuestras canastas y preparar tu consulta.</div></div>
   <div id="maca-quick"><button class="maca-quick-action" type="button" data-q="Muéstrame las canastas disponibles">Ver canastas</button><button class="maca-quick-action" type="button" data-q="¿Qué canastas tienen por menos de S/ 200?">Menos de S/ 200</button><button class="maca-quick-action" type="button" data-q="Quiero una cotización empresarial">Cotización empresarial</button></div>
-  <div id="maca-form"><input id="maca-input" type="text" maxlength="500" placeholder="Escribe tu consulta..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();if(window.macatexEnviarConsulta)window.macatexEnviarConsulta();}"><button id="maca-send" type="button" onclick="if(window.macatexEnviarConsulta){window.macatexEnviarConsulta();}">Enviar</button></div>
+  <div id="maca-form"><input id="maca-input" type="text" maxlength="500" placeholder="Escribe tu consulta..." autocomplete="off"><button id="maca-send" type="button">Enviar</button></div>
 </section>
 
 <script>
@@ -722,7 +722,6 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
    return node;
  };
  const context={budget:null,quantity:null,category:null,lastIntent:null};
- window.macatexEnviarConsulta=()=>runQuestion(input.value);
  const norm=value=>String(value||'').toLocaleLowerCase('es-PE').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
  const money=n=>'S/ '+n.toFixed(2);
  const runQuestion=question=>{
@@ -834,7 +833,19 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
    event.stopPropagation();
    runQuestion(button.getAttribute('data-q'));
  });
- // El botón y Enter invocan macatexEnviarConsulta desde el propio control.
+ // Enlace directo y único para el envío de texto; se registra después de declarar runQuestion.
+ send.onclick=function(event){
+   if(event){event.preventDefault();event.stopPropagation();}
+   runQuestion(input.value);
+ };
+ input.onkeydown=function(event){
+   if(event && event.key==='Enter'){
+     event.preventDefault();
+     event.stopPropagation();
+     runQuestion(input.value);
+   }
+ };
+ window.macatexEnviarConsulta=function(){runQuestion(input.value);};
 })();
 </script>
 </body></html>

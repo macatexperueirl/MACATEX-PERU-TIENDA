@@ -607,6 +607,21 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
 
 <script>
 (function(){
+  const launcher=document.getElementById('maca-launcher');
+  const panel=document.getElementById('maca-panel');
+  const close=document.getElementById('maca-close');
+  if(!launcher || !panel) return;
+  const setOpen=open=>{
+    panel.classList.toggle('maca-open',open);
+    launcher.setAttribute('aria-expanded',String(open));
+    if(open){const input=document.getElementById('maca-input');if(input)input.focus();}
+  };
+  launcher.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();setOpen(!panel.classList.contains('maca-open'));});
+  if(close) close.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();setOpen(false);});
+})();
+</script>
+<script>
+(function(){
  const API='https://script.google.com/macros/s/AKfycbx7C5BTJ5syVNKlNk8a--qCBue3PAsLEuwdYOi2kazDSP-hIr5lBHCfdl5PsJkXAMZBiw/exec';
  const panel=document.getElementById('maca-panel'),launcher=document.getElementById('maca-launcher'),close=document.getElementById('maca-close'),messages=document.getElementById('maca-messages'),form=document.getElementById('maca-form'),input=document.getElementById('maca-input'),send=document.getElementById('maca-send');
  function toggle(open){panel.classList.toggle('maca-open',open);launcher.setAttribute('aria-expanded',String(open));if(open)input.focus();}
@@ -674,8 +689,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      pending.textContent='No pude consultar el catálogo en este momento. Intenta nuevamente en unos segundos.';
    }).finally(restaurar);
   }
- launcher.addEventListener('click',()=>toggle(!panel.classList.contains('maca-open')));
- close.addEventListener('click',()=>toggle(false));
+ // La apertura y el cierre se controlan desde un script independiente para aislarlos de los errores del asistente.
  // Maca no utiliza formularios HTML: así se elimina cualquier submit o navegación nativa.
  function sendQuestion(q){
     q=String(q||'').trim();if(!q)return;

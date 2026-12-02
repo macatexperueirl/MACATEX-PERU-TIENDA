@@ -756,7 +756,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
            if(!Array.isArray(data)||!data.length){pending.textContent='La ficha de “'+selected.name+'” no devuelve productos publicados. El catálogo debe confirmar el código y los registros de DETALLE_CANASTAS.';return;}
            const products=data.map(p=>{
              const name=String(p.nombre||p.producto||'').trim(),brand=String(p.marca||'').trim(),presentation=String(p.presentacion||'').trim(),qty=String(p.cantidad||'').trim();
-             const presentationHasQty=/\\b\\d+(?:[.,]\\d+)?\\s*(?:ud|unid|unidad(?:es)?)\\.?\\s*$/i.test(presentation);
+             const presentationHasQty=/\b\d+(?:[.,]\d+)?\s*(?:ud|unid|unidad(?:es)?)\.?\s*$/i.test(presentation);
              const confirmedName=name && !/producto por confirmar|por confirmar|pendiente de confirmar/i.test(name);
              return confirmedName?'• '+name+(brand?' · '+brand:'')+(presentation?' · '+presentation:'')+(qty&&!presentationHasQty?' — '+qty+' ud.':''):'';
            }).filter(line=>line!=='• ');

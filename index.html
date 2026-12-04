@@ -100,6 +100,67 @@ body,button,input,select,textarea{font-family:Arial,Helvetica,sans-serif}
 #maca-panel{left:8px!important;right:8px!important;bottom:210px!important;width:auto;height:min(510px,calc(100vh - 230px))}
 }
 </style>
+<style id="macatex-motion-upgrade">
+/* MACATEX: movimiento elegante y ligero */
+@keyframes mxHeroKenBurns {
+  0% { transform:scale(1.04) translate3d(0,0,0); }
+  50% { transform:scale(1.11) translate3d(-.6%, -.4%, 0); }
+  100% { transform:scale(1.04) translate3d(0,0,0); }
+}
+@keyframes mxHeroEntrance {
+  from { opacity:0; transform:translateY(22px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes mxGoldShimmer {
+  0%,100% { text-shadow:0 0 0 rgba(232,201,140,0); }
+  50% { text-shadow:0 0 22px rgba(232,201,140,.32); }
+}
+.premium-hero-image {
+  animation:mxHeroKenBurns 24s ease-in-out infinite;
+  will-change:transform;
+}
+.premium-hero-content > * {
+  animation:mxHeroEntrance .8s both;
+}
+.premium-hero-content > *:nth-child(1) { animation-delay:.08s; }
+.premium-hero-content > *:nth-child(2) { animation-delay:.2s; }
+.premium-hero-content > *:nth-child(3) { animation-delay:.34s; }
+.premium-hero-content > *:nth-child(4) { animation-delay:.48s; }
+.premium-hero-content > *:nth-child(5) { animation-delay:.62s; }
+.premium-hero h1 em { animation:mxGoldShimmer 5s ease-in-out infinite; }
+#catalogo .card { overflow:hidden; }
+#catalogo .card>img {
+  transition:transform .65s cubic-bezier(.2,.7,.2,1), filter .65s ease;
+  will-change:transform;
+}
+#catalogo .card:hover>img {
+  transform:scale(1.045);
+  filter:saturate(1.06);
+}
+#catalogo .card .btn { transition:transform .22s ease, box-shadow .22s ease, background-color .22s ease; }
+#catalogo .card .btn:hover { transform:translateY(-2px); box-shadow:0 9px 20px rgba(18,63,50,.18); }
+.mx-reveal {
+  opacity:0;
+  transform:translateY(22px);
+  transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1);
+}
+.mx-reveal.mx-visible { opacity:1; transform:translateY(0); }
+#catalogo .card.mx-reveal:nth-child(2) { transition-delay:.1s; }
+#catalogo .card.mx-reveal:nth-child(3) { transition-delay:.2s; }
+@media(max-width:650px) {
+  .premium-hero-image { animation-duration:30s; }
+  #catalogo .card:hover>img { transform:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+  .mx-reveal { opacity:1!important; transform:none!important; }
+}
+</style>
 </head><body>
 <div class="top premium-top">✦ COLECCIÓN NAVIDEÑA 2026 &nbsp; · &nbsp; REGALOS QUE SE COMPARTEN &nbsp; · &nbsp; ATENCIÓN POR WHATSAPP</div>
 <header class="wrap head"><a class="logo" href="#inicio">🎁 MACATEX<small>PERÚ · REGALOS QUE COMPARTEN ALEGRÍA</small></a><nav class="nav"><a href="#inicio">Inicio</a><a href="#catalogo">Canastas</a><a href="#empresas">Empresas</a><a href="#preguntas">Preguntas frecuentes</a><a href="#contacto">Contacto</a></nav><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:12px">🟢 +51 939 843 420 · +51 930 523 654</b></div></header>
@@ -913,6 +974,28 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
    }
  };
  window.macatexEnviarConsulta=function(){runQuestion(input.value);};
+})();
+</script>
+<script id="macatex-motion-script">
+(function(){
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+  const targets = document.querySelectorAll(
+    '#catalogo .card, #empresas .card, #preguntas details, .benefits > div, .custom'
+  );
+  if (!targets.length) return;
+  const observer = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('mx-visible');
+        obs.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.12, rootMargin:'0px 0px -35px 0px'});
+  targets.forEach(el => {
+    el.classList.add('mx-reveal');
+    observer.observe(el);
+  });
 })();
 </script>
 </body></html>

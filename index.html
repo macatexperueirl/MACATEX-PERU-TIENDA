@@ -316,6 +316,52 @@ body,button,input,select,textarea{font-family:Arial,Helvetica,sans-serif}
   }
 }
 </style>
+<style id="macatex-product-motion-v1">
+@keyframes mxEconomicaFloat {
+  0%,100% { transform:translate3d(0,0,0) rotate(-.7deg); }
+  50% { transform:translate3d(0,-8px,0) rotate(.7deg); }
+}
+@keyframes mxFamiliarFloat {
+  0%,100% { transform:translate3d(0,0,0) rotateY(-1deg) rotateZ(.35deg); }
+  50% { transform:translate3d(0,-6px,0) rotateY(2deg) rotateZ(-.35deg); }
+}
+@keyframes mxPremiumFloat {
+  0%,100% { transform:translate3d(0,0,0) scale(1); }
+  50% { transform:translate3d(0,-9px,0) scale(1.018); }
+}
+#catalogo .cards > .card:nth-child(1) > img {
+  animation:mxEconomicaFloat 4.8s ease-in-out infinite;
+  transform-origin:50% 75%;
+}
+#catalogo .cards > .card:nth-child(2) > img {
+  animation:mxFamiliarFloat 5.4s ease-in-out infinite;
+  transform-origin:50% 75%;
+}
+#catalogo .cards > .card:nth-child(3) > img {
+  animation:mxPremiumFloat 5s ease-in-out infinite;
+  transform-origin:50% 75%;
+}
+#catalogo .cards > .card:hover > img {
+  animation-play-state:paused;
+  transform:perspective(850px) rotateY(-4deg) scale(1.045);
+  filter:drop-shadow(0 13px 12px rgba(16,47,38,.16));
+}
+#catalogo .cards > .card > img {
+  backface-visibility:hidden;
+  transition:transform .45s ease,filter .45s ease;
+}
+@media(max-width:650px){
+  #catalogo .cards > .card > img { animation-duration:6s; }
+  #catalogo .cards > .card:hover > img { transform:none; filter:none; }
+}
+@media(prefers-reduced-motion:reduce){
+  #catalogo .cards > .card > img {
+    animation:none!important;
+    transition:none!important;
+    transform:none!important;
+  }
+}
+</style>
 </head><body>
 <div class="top premium-top">✦ COLECCIÓN NAVIDEÑA 2026 &nbsp; · &nbsp; REGALOS QUE SE COMPARTEN &nbsp; · &nbsp; ATENCIÓN POR WHATSAPP</div>
 <header class="wrap head"><a class="logo" href="#inicio">🎁 MACATEX<small>PERÚ · REGALOS QUE COMPARTEN ALEGRÍA</small></a><nav class="nav"><a href="#inicio">Inicio</a><a href="#catalogo">Canastas</a><a href="#empresas">Empresas</a><a href="#preguntas">Preguntas frecuentes</a><a href="#contacto">Contacto</a></nav><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:12px">🟢 +51 939 843 420 · +51 930 523 654</b></div></header>

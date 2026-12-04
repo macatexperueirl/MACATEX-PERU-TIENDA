@@ -306,3 +306,134 @@ function macatexPrompt_(ui, title, message) {
   if (!value) throw new Error('El dato solicitado no puede estar vacío.');
   return value;
 }
+
+
+/**
+ * PANEL DE PEDIDOS - MACATEX
+ * Ejecutar macatexInstalarPanelPedidos() una sola vez desde Apps Script.
+ * Instala un activador onOpen independiente y crea/actualiza PANEL_PEDIDOS.
+ */
+function macatexInstalarPanelPedidos() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('Abre el proyecto desde el Google Sheets de MACATEX.');
+  macatexActualizarPanelPedidos();
+  const handler = 'macatexOnOpenPedidos_';
+  const exists = ScriptApp.getProjectTriggers().some(t =>
+    t.getHandlerFunction() === handler && t.getEventType() === ScriptApp.EventType.ON_OPEN
+  );
+  if (!exists) {
+    ScriptApp.newTrigger(handler).forSpreadsheet(ss).onOpen().create();
+  }
+  macatexCrearMenuPedidos_();
+  SpreadsheetApp.getUi().alert(
+    'Panel de pedidos instalado',
+    'Se creó/actualizó la hoja PANEL_PEDIDOS y se habilitó el menú Pedidos MACATEX.\n\nCierra y vuelve a abrir la hoja para comprobar el menú.',
+    SpreadsheetApp.getUi().ButtonSet.OK
+  );
+}
+
+/** Activador instalable: no reemplaza el onOpen que pueda existir en otros módulos. */
+function macatexOnOpenPedidos_(e) {
+  macatexCrearMenuPedidos_();
+}
+
+function macatexCrearMenuPedidos_() {
+  SpreadsheetApp.getUi().createMenu('Pedidos MACATEX')
+    .addItem('Actualizar panel de pedidos', 'macatexActualizarPanelPedidos')
+    .addSeparator()
+    .addItem('Consultar últimos pedidos', 'macatexConsultarPedidos')
+    .addItem('Registrar pago recibido', 'macatexRegistrarPago')
+    .addItem('Verificar pago recibido', 'macatexVerificarPago')
+    .addSeparator()
+    .addItem('Autorizar compra de insumos', 'macatexAutorizarCompraInsumos')
+    .addItem('Registrar insumos recibidos', 'macatexRegistrarInsumosRecibidos')
+    .addItem('Cerrar venta', 'macatexCerrarVenta')
+    .addToUi();
+}
+
+/**
+ * Actualiza el tablero con datos de PEDIDOS.
+ * Es una vista de consulta: no modifica estados ni importes de los pedidos.
+ */
+function macatexActualizarPanelPedidos() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const pedidos = ss.getSheetByName('PEDIDOS');
+  if (!pedidos || pedidos.getLastRow() < 2) {
+    const empty = ss.getSheetByName('PANEL_PEDIDOS') || ss.insertSheet('PANEL_PEDIDOS');
+    empty.clear();
+    empty.getRange('A1:H1').merge().setValue('MACATEX PERÚ | CONTROL DE PEDIDOS')
+      .setFontSize(16).setFontWeight('bold').setFontColor('#FFFFFF').setBackground('#173E32');
+    empty.getRange('A3').setValue('Todavía no hay pedidos registrados.');
+    empty.getRange('A4').setValue('Cuando un cliente envíe una solicitud desde la tienda, aparecerá aquí al actualizar el panel.');
+    empty.setColumnWidths(1, 8, 150);
+    return;
+  }
+
+  const headers = macatexAdminHeaders_(pedidos);
+  const required = ['Pedido ID','Fecha registro','Cliente','WhatsApp','Estado pedido',
+    'Estado pago','Total (S/)','Adelanto requerido (S/)','Adelanto recibido (S/)',
+    'Saldo pendiente (S/)','Fecha entrega','Distrito/ciudad'];
+  const missing = required.filter(h => headers[h] === undefined);
+  if (missing.length) throw new Error('Faltan columnas en PEDIDOS: ' + missing.join(', '));
+
+  const values = pedidos.getRange(2, 1, pedidos.getLastRow() - 1, pedidos.getLastColumn()).getValues();
+  const ix = h => headers[h];
+  const rows = values.filter(r => String(r[ix('Pedido ID')] || '').trim()).map(r => ([
+    r[ix('Pedido ID')], r[ix('Fecha registro')], r[ix('Cliente')], r[ix('WhatsApp')],
+    r[ix('Estado pedido')], r[ix('Estado pago')], Number(r[ix('Total (S/)')]) || 0,
+    Number(r[ix('Adelanto requerido (S/)')]) || 0,
+    Number(r[ix('Adelanto recibido (S/)')]) || 0,
+    Number(r[ix('Saldo pendiente (S/)')]) || 0,
+    r[ix('Fecha entrega')], r[ix('Distrito/ciudad')]
+  ])).sort((a,b) => {
+    const da = a[1] instanceof Date ? a[1].getTime() : new Date(a[1]).getTime();
+    const db = b[1] instanceof Date ? b[1].getTime() : new Date(b[1]).getTime();
+    return (db || 0) - (da || 0);
+  });
+
+  const name = 'PANEL_PEDIDOS';
+  const sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sh.getFilter()) sh.getFilter().remove();
+  sh.clear();
+  sh.setConditionalFormatRules([]);
+
+  sh.getRange('A1:L1').merge().setValue('MACATEX PERÚ | PANEL DE PEDIDOS')
+    .setFontSize(16).setFontWeight('bold').setFontColor('#FFFFFF')
+    .setBackground('#173E32').setVerticalAlignment('middle');
+  sh.setRowHeight(1, 36);
+  sh.getRange('A2:L2').merge().setValue('Vista de seguimiento. Los cambios operativos y pagos se realizan desde el menú Pedidos MACATEX.')
+    .setFontColor('#52645C').setFontStyle('italic');
+  sh.getRange('A4:B4').merge().setValues([['PEDIDOS REGISTRADOS','']]);
+  sh.getRange('C4:D4').merge().setValues([['SOLICITUDES PENDIENTES','']]);
+  sh.getRange('E4:F4').merge().setValues([['ADELANTOS POR VERIFICAR','']]);
+  sh.getRange('G4:H4').merge().setValues([['TOTAL SOLICITADO (S/)','']]);
+  sh.getRange('A5:B5').merge().setValue(rows.length);
+  sh.getRange('C5:D5').merge().setValue(rows.filter(r => !['ENTREGADO','CERRADO','CANCELADO'].includes(String(r[4]).toUpperCase())).length);
+  sh.getRange('E5:F5').merge().setValue(rows.filter(r => String(r[5]).toUpperCase().includes('PENDIENTE')).length);
+  sh.getRange('G5:H5').merge().setValue(rows.reduce((sum,r) => sum + r[6],0));
+  sh.getRange('A4:H4').setBackground('#E8F0EB').setFontWeight('bold').setFontColor('#173E32').setHorizontalAlignment('center');
+  sh.getRange('A5:H5').setBackground('#F6F8F6').setFontSize(15).setFontWeight('bold').setHorizontalAlignment('center');
+  sh.getRange('G5:H5').setNumberFormat('"S/ " #,##0.00');
+
+  const tableHeaders = ['Pedido ID','Fecha registro','Cliente','WhatsApp','Estado pedido','Estado pago','Total (S/)','Adelanto requerido','Adelanto recibido','Saldo pendiente','Fecha entrega','Distrito/ciudad'];
+  sh.getRange(7,1,1,tableHeaders.length).setValues([tableHeaders])
+    .setBackground('#173E32').setFontColor('#FFFFFF').setFontWeight('bold').setWrap(true);
+  if (rows.length) {
+    sh.getRange(8,1,rows.length,tableHeaders.length).setValues(rows);
+    sh.getRange(8,2,rows.length,1).setNumberFormat('dd/mm/yyyy hh:mm');
+    sh.getRange(8,7,rows.length,4).setNumberFormat('"S/ " #,##0.00');
+    sh.getRange(8,11,rows.length,1).setNumberFormat('dd/mm/yyyy');
+    sh.getRange(7,1,rows.length+1,tableHeaders.length).createFilter();
+    sh.getRange(8,1,rows.length,tableHeaders.length).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY);
+  } else {
+    sh.getRange('A8').setValue('Sin pedidos registrados.');
+  }
+  sh.setFrozenRows(7);
+  sh.setColumnWidth(1,190); sh.setColumnWidth(2,145); sh.setColumnWidth(3,170);
+  sh.setColumnWidth(4,125); sh.setColumnWidth(5,185); sh.setColumnWidth(6,185);
+  sh.setColumnWidths(7,4,135); sh.setColumnWidth(11,115); sh.setColumnWidth(12,150);
+  sh.getRange('A1:L' + Math.max(8,rows.length+7)).setVerticalAlignment('middle');
+  sh.getRange('A7:L' + Math.max(8,rows.length+7)).setWrap(true);
+  ss.setActiveSheet(sh);
+  SpreadsheetApp.flush();
+}

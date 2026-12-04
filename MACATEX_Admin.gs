@@ -403,10 +403,10 @@ function macatexActualizarPanelPedidos() {
   sh.setRowHeight(1, 36);
   sh.getRange('A2:L2').merge().setValue('Vista de seguimiento. Los cambios operativos y pagos se realizan desde el menú Pedidos MACATEX.')
     .setFontColor('#52645C').setFontStyle('italic');
-  sh.getRange('A4:B4').merge().setValues([['PEDIDOS REGISTRADOS','']]);
-  sh.getRange('C4:D4').merge().setValues([['SOLICITUDES PENDIENTES','']]);
-  sh.getRange('E4:F4').merge().setValues([['ADELANTOS POR VERIFICAR','']]);
-  sh.getRange('G4:H4').merge().setValues([['TOTAL SOLICITADO (S/)','']]);
+  sh.getRange('A4:B4').merge().setValue('PEDIDOS REGISTRADOS');
+  sh.getRange('C4:D4').merge().setValue('SOLICITUDES PENDIENTES');
+  sh.getRange('E4:F4').merge().setValue('ADELANTOS POR VERIFICAR');
+  sh.getRange('G4:H4').merge().setValue('TOTAL SOLICITADO (S/)');
   sh.getRange('A5:B5').merge().setValue(rows.length);
   sh.getRange('C5:D5').merge().setValue(rows.filter(r => !['ENTREGADO','CERRADO','CANCELADO'].includes(String(r[4]).toUpperCase())).length);
   sh.getRange('E5:F5').merge().setValue(rows.filter(r => String(r[5]).toUpperCase().includes('PENDIENTE')).length);

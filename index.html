@@ -220,6 +220,102 @@ body,button,input,select,textarea{font-family:Arial,Helvetica,sans-serif}
   .premium-hero-image{animation:none!important}
 }
 </style>
+<style id="macatex-mobile-hero-refine">
+/* Ajustes exclusivos para móviles: portada más corta, imagen visible y controles sin tapar el mensaje */
+@media(max-width:650px){
+  .premium-hero{
+    min-height:0!important;
+    height:auto;
+    padding:0!important;
+  }
+  .premium-hero-image{
+    inset:0!important;
+    background-position:center 46%,center 46%!important;
+    background-size:cover,cover!important;
+    filter:brightness(1.12)!important;
+    transform:none!important;
+    animation:none!important;
+  }
+  .premium-hero-shade{
+    background:linear-gradient(90deg,rgba(9,31,24,.76) 0%,rgba(9,31,24,.56) 58%,rgba(9,31,24,.32) 100%),
+               linear-gradient(0deg,rgba(9,31,24,.55) 0%,rgba(9,31,24,.06) 65%)!important;
+  }
+  .premium-hero-content{
+    width:90%!important;
+    padding:38px 0 30px!important;
+    margin:0 auto;
+  }
+  .premium-eyebrow{
+    font-size:9px!important;
+    letter-spacing:1.8px!important;
+    line-height:1.5!important;
+  }
+  .premium-hero h1{
+    max-width:100%!important;
+    font-size:clamp(33px,9.3vw,40px)!important;
+    line-height:1.02!important;
+    letter-spacing:-1.15px!important;
+    margin:15px 0 13px!important;
+  }
+  .premium-hero p{
+    max-width:100%!important;
+    font-size:14px!important;
+    line-height:1.55!important;
+    margin:0 0 18px!important;
+  }
+  .premium-hero-actions{
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:stretch!important;
+    flex-wrap:wrap!important;
+    gap:9px!important;
+  }
+  .premium-hero-actions .btn{
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    width:auto!important;
+    min-height:44px;
+    padding:12px 14px!important;
+    font-size:13px!important;
+    line-height:1.2!important;
+  }
+  .premium-hero-proof{display:none!important}
+  /* Maca queda como acceso compacto; el panel completo se abre al tocarla. */
+  #maca-launcher{
+    width:58px!important;
+    height:58px!important;
+    left:12px!important;
+    right:auto!important;
+    bottom:105px!important;
+    border-radius:50%!important;
+    border:2px solid #e7d7bd!important;
+    box-shadow:0 4px 16px #0004!important;
+  }
+  #maca-launcher img{
+    width:100%!important;
+    height:100%!important;
+    object-fit:cover!important;
+    object-position:center 25%!important;
+  }
+  #maca-launcher span{display:none!important}
+  #maca-panel{
+    left:10px!important;
+    right:10px!important;
+    bottom:175px!important;
+    width:auto!important;
+    height:min(500px,calc(100dvh - 205px))!important;
+  }
+  #floatingCart{
+    left:12px!important;
+    right:12px!important;
+    bottom:10px!important;
+    width:auto!important;
+    max-width:none!important;
+    z-index:9997!important;
+  }
+}
+</style>
 </head><body>
 <div class="top premium-top">✦ COLECCIÓN NAVIDEÑA 2026 &nbsp; · &nbsp; REGALOS QUE SE COMPARTEN &nbsp; · &nbsp; ATENCIÓN POR WHATSAPP</div>
 <header class="wrap head"><a class="logo" href="#inicio">🎁 MACATEX<small>PERÚ · REGALOS QUE COMPARTEN ALEGRÍA</small></a><nav class="nav"><a href="#inicio">Inicio</a><a href="#catalogo">Canastas</a><a href="#empresas">Empresas</a><a href="#preguntas">Preguntas frecuentes</a><a href="#contacto">Contacto</a></nav><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:12px">🟢 +51 939 843 420 · +51 930 523 654</b></div></header>

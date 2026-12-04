@@ -161,6 +161,65 @@ body,button,input,select,textarea{font-family:Arial,Helvetica,sans-serif}
   .mx-reveal { opacity:1!important; transform:none!important; }
 }
 </style>
+<style id="macatex-home-hero-v2">
+/* Portada comercial: texto a la izquierda y preparación de canasta a la derecha */
+.premium-hero{
+  min-height:560px;
+  background:#102f26;
+  align-items:stretch;
+}
+.premium-hero-image{
+  inset:0 0 0 43%;
+  background-image:url('macatex-hero-canasta.gif'),url('equipo-armando-canastas.jpg');
+  background-size:cover,cover;
+  background-position:center center,center 44%;
+  filter:none;
+  transform:none;
+  animation:none!important;
+}
+.premium-hero-shade{
+  background:linear-gradient(90deg,
+    rgba(9,31,24,1) 0%,
+    rgba(9,31,24,.98) 34%,
+    rgba(9,31,24,.76) 47%,
+    rgba(9,31,24,.12) 70%,
+    rgba(9,31,24,.04) 100%);
+}
+.premium-hero-content{
+  width:92%;
+  max-width:1320px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  padding:64px 0 54px;
+}
+.premium-hero-content>*{max-width:540px}
+.premium-hero-content>.premium-eyebrow{margin-bottom:2px}
+.premium-hero h1{font-size:clamp(40px,5vw,66px);margin:16px 0;letter-spacing:-1px}
+.premium-hero p{max-width:500px}
+.premium-hero-proof{margin-top:34px;gap:14px 22px}
+.premium-hero-content>*{animation:none!important;opacity:1!important;transform:none!important}
+.premium-hero h1 em{animation:none!important;text-shadow:none}
+@media(max-width:900px){
+  .premium-hero{min-height:570px}
+  .premium-hero-image{inset:0 0 0 34%;background-position:center,center}
+  .premium-hero-shade{background:linear-gradient(90deg,rgba(9,31,24,.98) 0%,rgba(9,31,24,.91) 43%,rgba(9,31,24,.34) 75%,rgba(9,31,24,.16) 100%)}
+  .premium-hero h1{font-size:clamp(39px,6.5vw,58px)}
+}
+@media(max-width:650px){
+  .premium-hero{min-height:620px}
+  .premium-hero-image{inset:0;background-position:center 48%;background-size:cover,cover}
+  .premium-hero-shade{background:linear-gradient(90deg,rgba(9,31,24,.88),rgba(9,31,24,.62)),linear-gradient(0deg,rgba(9,31,24,.42),transparent 55%)}
+  .premium-hero-content{padding:58px 0 38px}
+  .premium-hero-content>*{max-width:100%}
+  .premium-hero h1{font-size:clamp(40px,11vw,55px)}
+  .premium-hero-proof{margin-top:28px;gap:10px;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+  .premium-hero-image{animation:none!important}
+}
+</style>
 </head><body>
 <div class="top premium-top">✦ COLECCIÓN NAVIDEÑA 2026 &nbsp; · &nbsp; REGALOS QUE SE COMPARTEN &nbsp; · &nbsp; ATENCIÓN POR WHATSAPP</div>
 <header class="wrap head"><a class="logo" href="#inicio">🎁 MACATEX<small>PERÚ · REGALOS QUE COMPARTEN ALEGRÍA</small></a><nav class="nav"><a href="#inicio">Inicio</a><a href="#catalogo">Canastas</a><a href="#empresas">Empresas</a><a href="#preguntas">Preguntas frecuentes</a><a href="#contacto">Contacto</a></nav><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:12px">🟢 +51 939 843 420 · +51 930 523 654</b></div></header>

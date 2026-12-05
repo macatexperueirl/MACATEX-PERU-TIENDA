@@ -85,7 +85,8 @@ body,button,input,select,textarea{font-family:Arial,Helvetica,sans-serif}
 .modal{border-radius:8px}
 @media(max-width:900px){.head{flex-wrap:wrap}.head .nav{order:3;width:100%;justify-content:center;flex-wrap:wrap}.premium-hero{min-height:540px}#catalogo .cards{gap:15px}#catalogo .card>img{height:270px;min-height:270px}}
 @media(max-width:650px){.top.premium-top{font-size:9px;letter-spacing:.7px}.head{justify-content:center;text-align:center}.head .nav{display:flex;gap:12px 17px;font-size:12px}.head>div{justify-content:center}.premium-hero{min-height:610px}.premium-hero-shade{background:linear-gradient(90deg,rgba(9,31,24,.91),rgba(9,31,24,.58))}.premium-hero-content{padding:65px 0 38px}.premium-hero h1{font-size:clamp(42px,12vw,58px)}.premium-hero p{font-size:15px}.premium-hero-proof{gap:11px;flex-direction:column;margin-top:35px}.catalogIntro{padding:55px 0 45px}#catalogo .cards{grid-template-columns:1fr;max-width:470px;margin:auto;gap:22px}#catalogo .card>img{height:310px;min-height:310px}#catalogo .content p{min-height:0}#empresas .cards{grid-template-columns:1fr}.custom{padding:24px}.cta h2{font-size:30px}}
-</style><style id="macatex-catalog-cleanup">#catalogo .card .order{display:none!important}.catalog-load-error{margin:18px auto;padding:14px 18px;max-width:760px;border:1px solid #e5c9a2;border-radius:8px;background:#fff8ed;color:#76521c;text-align:center;line-height:1.5}.catalog-load-error[hidden]{display:none!important}</style>
+</style><style id="macatex-catalog-cleanup">.catalog-load-error{margin:18px auto;padding:14px 18px;max-width:760px;border:1px solid #e5c9a2;border-radius:8px;background:#fff8ed;color:#76521c;text-align:center;line-height:1.5}.catalog-load-error[hidden]{display:none!important}</style>
+<style id="macatex-whatsapp-product-buttons">#catalogo .card .order{display:flex!important;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:12px;padding:14px 16px;border:0;border-radius:9px;background:#16834b;color:#fff;font-size:15px;font-weight:800;letter-spacing:.1px;box-shadow:0 4px 12px #16834b2b;cursor:pointer;transition:background .2s,transform .2s}#catalogo .card .order:before{content:"☏";font-size:19px;line-height:1}#catalogo .card .order:hover{background:#116b3d;transform:translateY(-1px)}#catalogo .card .order:focus-visible{outline:3px solid #b9e7c9;outline-offset:2px}</style>
 <style id="business-quote-styles">.business-quote-modal{width:min(720px,100%);max-height:92vh}.quote-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.quote-models{margin-top:18px;padding:14px;border:1px solid #e8dfd2;border-radius:8px;background:#fcfaf6}.quote-models>strong{display:block;color:#123f32;margin-bottom:8px}.quote-model-row{display:grid;grid-template-columns:1fr 120px;gap:8px;margin-top:8px}.quote-model-row select,.quote-model-row input{min-width:0;padding:11px;border:1px solid #ddd;border-radius:8px;font:inherit;background:#fff}.quote-terms{margin-top:16px;padding:14px;border-radius:8px;background:#f2f7f3;color:#244638;font-size:13px;line-height:1.55}.quote-terms ul{margin:7px 0 0;padding-left:19px}.business-quote-modal .btn{margin-top:16px}@media(max-width:560px){.quote-grid{grid-template-columns:1fr}.quote-model-row{grid-template-columns:1fr 105px}.business-quote-modal{padding:17px}}</style><style id="maca-permanent-portrait">
 #maca-launcher{position:fixed!important;left:22px!important;right:auto!important;bottom:20px!important;z-index:9998;width:164px;padding:0!important;border:1px solid #e7d7bd!important;border-radius:15px!important;background:#fffaf2!important;color:#173e32!important;box-shadow:0 8px 28px #0003!important;cursor:pointer;overflow:hidden;text-align:center;transition:transform .2s,box-shadow .2s}
 #maca-launcher:hover{transform:translateY(-3px);box-shadow:0 12px 32px #0004!important}
@@ -522,7 +523,17 @@ function openWhatsApp(message,phone='51939843420'){
   window.open(url,'_blank','noopener,noreferrer');
 }
 const generalMessage='¡Hola, MACATEX PERÚ! 🎄 Estoy visitando su página y quisiera recibir información sobre sus Canastas Navideñas 2026. ¿Me pueden ayudar?';
-document.querySelectorAll('.order').forEach(b=>b.onclick=()=>openWhatsApp('¡Hola, MACATEX PERÚ! 🎄 Estoy interesado(a) en '+b.dataset.product+'. ¿Me pueden brindar información sobre su contenido, precio y disponibilidad?'));
+function consultarCanastaWhatsApp(nombre,precio){
+  let message='¡Hola, MACATEX PERÚ! 🎄 Estoy interesado(a) en la '+nombre;
+  if(precio)message+=' de '+precio;
+  message+=' que vi en su página. ¿Me pueden confirmar si aún tienen disponibilidad? También quisiera conocer su contenido, opciones y costo de entrega, medios de pago y tiempo estimado de entrega. ¡Gracias!';
+  openWhatsApp(message);
+}
+document.querySelectorAll('.order').forEach(b=>b.onclick=()=>{
+  const card=b.closest('.card');
+  const price=card&&card.querySelector('.price')?card.querySelector('.price').textContent.trim():'';
+  consultarCanastaWhatsApp(b.dataset.product,price);
+});
 document.getElementById('cta').onclick=()=>openWhatsApp(generalMessage);
 document.getElementById('float').onclick=e=>{e.preventDefault();openWhatsApp(generalMessage)};
 document.getElementById('close').onclick=closeForm;
@@ -803,10 +814,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
       '</div>';
     const orderButton=card.querySelector('.order');
     if(orderButton)orderButton.addEventListener('click',()=>{
-      const productSelect=document.getElementById('product');
-      const modal=document.getElementById('back');
-      if(productSelect)productSelect.value=c.nombre||ui.fallbackName;
-      if(modal)modal.classList.add('open');
+      consultarCanastaWhatsApp(c.nombre||ui.fallbackName,money(price));
     });
     const cards=document.querySelector('#catalogo .cards');
     if(cards){cards.appendChild(card);addedDynamicCard=true;}

@@ -902,6 +902,15 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
 #maca-send{border:0;border-radius:22px;background:#b5162c;color:#fff;padding:0 15px;font-weight:600;cursor:pointer}
 #maca-send:disabled{opacity:.55;cursor:wait}
 @media(max-width:480px){#maca-launcher{left:14px;right:auto;bottom:82px}#maca-panel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(570px,calc(100vh - 90px))}}
+
+/* Ajuste de accesos flotantes en escritorio según distribución aprobada */
+@media(min-width:651px){
+ #float{left:auto!important;right:20px!important;top:90px!important;bottom:auto!important;z-index:10001!important}
+ #maca-launcher{left:auto!important;right:20px!important;bottom:130px!important;top:auto!important;width:164px!important;z-index:10002!important}
+ #maca-launcher img{height:85px!important}
+ #maca-panel{left:auto!important;right:22px!important;bottom:275px!important;top:auto!important;z-index:10003!important}
+}
+
 @media(min-width:651px){#float{right:20px!important;left:auto!important;bottom:20px!important;z-index:10001!important}}
 
 </style>

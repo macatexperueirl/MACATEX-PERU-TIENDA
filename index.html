@@ -969,93 +969,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
   if(close) close.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();setOpen(false);});
 })();
 </script>
-<script>
-(function(){
- const API='https://script.google.com/macros/s/AKfycbx7C5BTJ5syVNKlNk8a--qCBue3PAsLEuwdYOi2kazDSP-hIr5lBHCfdl5PsJkXAMZBiw/exec';
- const panel=document.getElementById('maca-panel'),launcher=document.getElementById('maca-launcher'),close=document.getElementById('maca-close'),messages=document.getElementById('maca-messages'),form=document.getElementById('maca-form'),input=document.getElementById('maca-input'),send=document.getElementById('maca-send');
- function toggle(open){panel.classList.toggle('maca-open',open);launcher.setAttribute('aria-expanded',String(open));if(open)input.focus();}
- function add(text,who){const el=document.createElement('div');el.className='maca-msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}
- function mostrarCanastasEnChat(question){
-    add(question,'user');input.value='';send.disabled=true;send.textContent='...';
-    const pending=add('Estoy consultando las canastas disponibles…','bot');
-    const restaurar=()=>{send.disabled=false;send.textContent='Enviar';};
-    if(typeof window.macatexObtenerCanastas!=='function'){
-      pending.textContent='El catálogo todavía se está inicializando. Intenta nuevamente en unos segundos.';
-      restaurar();return;
-    }
-    window.macatexObtenerCanastas().then(data=>{
-      const items=data.map(raw=>{
-        const code=String(raw.codigoCanasta||raw['Código canasta']||raw['Código']||raw.Codigo||'').trim();
-        const name=raw.nombre||raw['Nombre comercial']||raw['Nombre']||code;
-        const price=raw.precioVigente??raw['Precio venta (S/)']??raw['Precio vigente']??0;
-        return {code,name,price:Number(String(price).replace(',','.'))||0};
-      }).filter(x=>x.name&&x.price>0);
-      pending.textContent=items.length
-        ? 'Estas son las canastas publicadas en nuestro catálogo:\n'+items.map(x=>'• '+x.name+' — S/ '+x.price.toFixed(2)).join('\n')+'\n\nLos precios y la disponibilidad se confirman antes de registrar el pedido. ¿Cuál te gustaría conocer mejor?'
-        : 'En este momento no hay canastas publicadas para mostrar. Comunícate con MACATEX para confirmar disponibilidad.';
-    }).catch(err=>{
-      console.warn('Maca catálogo compartido:',err);
-      pending.textContent='No pude obtener el catálogo en este momento. La tienda volverá a intentarlo automáticamente.';
-    }).finally(restaurar);
-  }
-  function ask(question){
-   add(question,'user');input.value='';send.disabled=true;send.textContent='...';
-   const pending=add('Estoy revisando el catálogo de MACATEX…','bot');
-   const restaurar=()=>{send.disabled=false;send.textContent='Enviar';};
-   const responder=data=>{
-     const q=String(question||'').toLocaleLowerCase('es-PE');
-     const items=data.map(raw=>{
-       const name=String(raw.nombre||raw['Nombre comercial']||raw.nombreCanasta||'').trim();
-       const price=Number(String(raw.precioVigente??raw['Precio venta (S/)']??0).replace(',','.'))||0;
-       return {name,price,category:String(raw.categoria||raw['Categoría']||'').toLocaleLowerCase('es-PE')};
-     }).filter(x=>x.name&&x.price>0);
-     const money=n=>'S/ '+n.toFixed(2);
-     const budgetMatch=q.match(/(?:menos de|hasta|menor(?:es)? a|por debajo de)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i);
-     // Si el cliente pide el contenido de una canasta por precio, ese precio identifica
-     // una canasta; no debe activar el filtro general de presupuesto.
-     if(budgetMatch && !content){
-       const limit=Number(budgetMatch[1].replace(',','.'));
-       const found=items.filter(x=>x.price<limit).sort((x,y)=>x.price-y.price);
-       pending.textContent=found.length
-         ? 'Estas canastas cuestan menos de '+money(limit)+':\n'+found.map(x=>'• '+x.name+' — '+money(x.price)).join('\n')+'\n\n¿Cuál te gustaría revisar?'
-         : 'No encontré canastas por debajo de '+money(limit)+'. Puedo mostrarte otras opciones del catálogo.';
-       return;
-     }
-     if(/cotizaci[oó]n|empresa|corporativ/i.test(q)){
-       pending.textContent='¡Claro! Para una cotización empresarial podemos preparar una propuesta según la cantidad de canastas, el presupuesto y la fecha de entrega. Pulsa “Cotizar para mi empresa” en la página y completa el formulario; el equipo de MACATEX revisará tu solicitud.';
-       return;
-     }
-     if(/econ[oó]mic|familiar|premium|precio|cu[aá]nto|cu[aá]les|opciones|canastas/i.test(q)){
-       pending.textContent='Puedo ayudarte a comparar las canastas publicadas. Actualmente hay '+items.length+' opciones. Dime tu presupuesto máximo (por ejemplo, “menos de S/ 200”) o qué presentación buscas: Económica, Familiar o Premium.';
-       return;
-     }
-     pending.textContent='Puedo orientarte con las canastas, precios y cotizaciones de MACATEX. Por ahora, mis respuestas se basan en el catálogo publicado. ¿Qué presupuesto tienes o qué tipo de canasta buscas?';
-   };
-   if(typeof window.macatexObtenerCanastas!=='function'){
-     pending.textContent='El catálogo todavía se está inicializando. Intenta nuevamente en unos segundos.';
-     restaurar();return;
-   }
-   window.macatexObtenerCanastas().then(responder).catch(err=>{
-     console.warn('Maca consulta local:',err);
-     pending.textContent='No pude consultar el catálogo en este momento. Intenta nuevamente en unos segundos.';
-   }).finally(restaurar);
-  }
- // La apertura y el cierre se controlan desde un script independiente para aislarlos de los errores del asistente.
- // Maca no utiliza formularios HTML: así se elimina cualquier submit o navegación nativa.
- function sendQuestion(q){
-    q=String(q||'').trim();if(!q)return;
-    // Los saludos simples se responden localmente: no hace falta consultar todo el catálogo.
-    if(/^(hola|hol[aá]|buenos días|buenas tardes|buenas noches|buen día|qué tal|que tal|buenas)$/i.test(q)){
-      add(q,'user');input.value='';
-      add('¡Hola! 🎄 Soy Maca, la asistente de MACATEX PERÚ. Puedo ayudarte a revisar nuestras canastas, comparar sus contenidos y precios o preparar una consulta de compra. ¿Qué te gustaría conocer?','bot');
-      return;
-    }
-    if(/mu[eé]strame las canastas disponibles|ver canastas/i.test(q)){mostrarCanastasEnChat(q);return;}
-    ask(q);
-  }
- // Los eventos de los controles se gestionan en un bloque independiente.
-})();
-</script>
+
 <script>
 (function(){
  const panel=document.getElementById('maca-panel');
@@ -1072,7 +986,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
    messages.scrollTop=messages.scrollHeight;
    return node;
  };
- const context={budget:null,quantity:null,category:null,lastIntent:null,selectedCode:null,selectedName:null};
+ const context={budget:null,quantity:null,category:null,lastIntent:null,selectedCode:null,selectedName:null,pendingAction:null};
  const norm=value=>String(value||'').toLocaleLowerCase('es-PE').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const money=n=>'S/ '+n.toFixed(2);
  const runQuestion=question=>{
@@ -1110,8 +1024,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        status:String(raw.estado||raw['Estado comercial']||'').trim()
      })).filter(x=>x.name&&x.price>0);
      const text=norm(q);
-     const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto(?: total| por canasta| por persona)?(?: de| hasta)?|por persona(?: de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
-       || text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
+     const budgetMatch=text.match(/(?:mi\s+presupuesto(?:\s+(?:es|de|hasta))?|presupuesto(?:\s+(?:total|por canasta|por persona))?(?:\s+(?:es|de|hasta))?|tengo(?:\s+un)?\s+presupuesto(?:\s+(?:de|hasta))?|solo\s+tengo|cuento\s+con|dispongo\s+de|hasta|maximo|maxima|menos\s+de|menor(?:es)?\s+a|por\s+debajo\s+de|por\s+persona(?:\s+de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i);
      const qtyMatch=text.match(/(?:para|somos|seremos|necesito|quiero|requiere)?\s*(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|docena)\s*(?:trabajadores|colaboradores|personas|unidades|canasta(?:s)?|regalos|empleados)/i);
      if(qtyMatch && !budgetMatch)context.budget=null;
      if(qtyMatch && !/economica|economico|familiar|premium/.test(text))context.category=null;
@@ -1120,14 +1033,16 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      if(/economica|economico/.test(text))context.category='economica';
      else if(/familiar/.test(text))context.category='familiar';
      else if(/premium/.test(text))context.category='premium';
+     // Un monto nuevo sin lenguaje de presupuesto se interpreta como búsqueda por precio y limpia el filtro anterior.
+     const amountMention=text.match(/(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)\s*(?:soles?)?/i);
      const hasBudget=budgetMatch!==null || context.budget!==null;
      const strictBudget=/(?:menos de|menor(?:es)? a|por debajo de)/.test(text);
      const greeting=/^(hola|buenas|buenos dias|buenas tardes|buenas noches|buen dia|que tal)$/.test(text);
      const quote=/cotizacion|cotizar|empresa|corporativ|mayorista|por mayor/.test(text);
      const delivery=/entrega|envio|delivery|despacho|llega|reparto/.test(text);
      const locationQuery=/tienda|direccion|ubicacion|local fisico|tienda fisica|recoger|recojo|retiro|punto de entrega|punto fisico/.test(text);
-     const content=/contenido|incluye|incluida|productos|que trae|que contiene|detalle/.test(text);
      const affirmative=/^(si|sí|claro|por favor|de acuerdo|ok|okay)$/.test(text);
+     const content=/contenido|incluye|incluida|productos|que trae|que contiene|detalle/.test(text) || (affirmative && context.pendingAction==='contenido');
      const payment=/yape|plin|pago|pagos|pagar|deposito|transferencia|cuenta bancaria|numero.*pagar|a que numero/.test(text) || (affirmative && context.lastIntent==='cantidad_producto');
      const compare=/compar|diferencia|mejor entre|cual conviene/.test(text);
      const recommend=/recomiend|sugier|cual elijo|cual me conviene|cual me recomiendas|que opcion/.test(text);
@@ -1137,6 +1052,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const alternatives=/alternativas|dame opciones|otras opciones|que opciones|recomiend|sugier/.test(text);
      const exactPriceMatch=text.match(/(?:de|por|a)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)||text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
      const exactPrice=exactPriceMatch?Number(exactPriceMatch[1].replace(',','.')):null;
+     if(exactPrice!==null && !budgetMatch){context.budget=null;}
      if(budgetMatch && !qtyMatch && !payment && !content){
        const limit=Number(budgetMatch[1].replace(',','.'));
        const choices=items.filter(x=>strictBudget?x.price<limit:x.price<=limit).sort((a,b)=>a.price-b.price);
@@ -1225,6 +1141,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        context.lastIntent='entrega';
        pending.textContent='Podemos revisar tu solicitud de entrega. Para confirmar condiciones necesito el distrito o dirección de destino, la fecha requerida y la cantidad de canastas. No quiero darte un plazo o costo de envío sin validarlo con el equipo MACATEX.';
      }else if(content || (/^(es posible|y el contenido|me puedes decir|puedes decirme|si|sí)$/.test(text) && context.lastIntent==='producto')){
+       context.pendingAction=null;
        context.lastIntent='contenido';
        const selected=named || (exactPrice===null && context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
        if(!selected){
@@ -1247,14 +1164,16 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
            pending.textContent=products.length?'Estos son los productos registrados para “'+selected.name+'”:\n'+products.join('\n')+'\nEl contenido está sujeto a disponibilidad. Cualquier sustitución se consultará previamente.':'La ficha de “'+selected.name+'” no contiene nombres de productos legibles. Debemos revisar DETALLE_CANASTAS.';
          }).catch(error=>{console.warn('Maca detalle:',error);pending.textContent='No pude recuperar el detalle de productos de “'+selected.name+'”. La consulta al inventario no respondió correctamente. Intenta nuevamente.';});
        }
-     }else if(availability && (named || exactPrice!==null)){
+     }else if(availability){
        context.lastIntent='disponibilidad';
-       pending.textContent=named
-         ?'“'+named.name+'” tiene un precio publicado de '+money(named.price)+' y figura con estado '+(named.status||'sin estado publicado')+'. La disponibilidad final debe confirmarse antes de registrar el pedido.'
+       const chosen=named || (exactPrice===null && context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
+       pending.textContent=chosen
+         ?'“'+chosen.name+'” tiene un precio publicado de '+money(chosen.price)+' y figura con estado '+(chosen.status||'sin estado publicado')+'. La disponibilidad final debe confirmarse antes de registrar el pedido.'
          :'Puedo revisar el estado publicado de una canasta. ¿Qué nombre de canasta te interesa? La disponibilidad final se confirma antes del pedido.';
      }else if(exactPrice!==null && named){
        context.lastIntent='producto';
-       pending.textContent='La opción que coincide con '+money(exactPrice)+' es “'+named.name+'”. Figura con estado '+(named.status||'sin estado publicado')+'. ¿Quieres revisar su contenido o consultar por varias unidades?';
+       context.pendingAction='contenido';
+       pending.textContent='La opción que coincide con '+money(exactPrice)+' es “'+named.name+'”. Figura con estado '+(named.status||'sin estado publicado')+'. ¿Quieres revisar su contenido?'
      }else if(compare){
        context.lastIntent='comparacion';
        const groups=['economica','familiar','premium'].map(cat=>({cat,items:sorted(items.filter(x=>x.category.includes(cat)))})).filter(g=>g.items.length);
@@ -1272,7 +1191,8 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        }
      }else if(named){
        context.lastIntent='producto';
-       pending.textContent='“'+named.name+'” tiene un precio publicado de '+money(named.price)+'. '+(named.status?'Estado comercial: '+named.status+'. ':'')+'¿Quieres conocer otras opciones dentro de ese precio o solicitar una cotización?';
+       context.pendingAction='contenido';
+       pending.textContent='“'+named.name+'” tiene un precio publicado de '+money(named.price)+'. '+(named.status?'Estado comercial: '+named.status+'. ':'')+'¿Quieres conocer su contenido? También puedo revisar disponibilidad o ayudarte con el pedido.';
      }else if(listRequest){
        context.lastIntent='catalogo';
        pending.textContent=items.length?'Estas son las canastas publicadas:\n'+lines(sorted(items))+'\nLos precios y la disponibilidad se confirman antes de registrar el pedido.':'No hay canastas publicadas en este momento.';

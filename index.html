@@ -1080,12 +1080,12 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const lines=arr=>arr.map(x=>'• '+x.name+' — '+money(x.price)+(x.status?' ('+x.status+')':'')).join('\n');
      if(invoice){
        context.lastIntent='facturacion';
-       pending.textContent='Sí. MACATEX contempla la emisión de factura o boleta, según corresponda. Para solicitar factura necesitaremos los datos de facturación de tu empresa (RUC y razón social). Si estás preparando un pedido para tu equipo, también podemos incluir la factura en la cotización. ¿Cuántas canastas necesitas y qué presentación te interesa?';
+       pending.textContent='Sí. MACATEX contempla la emisión de factura o boleta, según corresponda. Para solicitar factura necesitaremos los datos de facturación de tu empresa (RUC y razón social).'+(context.quantity?' Para tu pedido de '+context.quantity+' canastas, podemos incluir la factura en la cotización.':' También podemos incluirla en una cotización para tu empresa.')+' ¿Qué presentación de canasta te interesa?';
      }else if(corporateOrder){
        context.lastIntent='cotizacion_empresa';
        context.quantity=Number(norm(qtyMatch[1]))||({un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,docena:12}[norm(qtyMatch[1])]||context.quantity);
        const chosen=named || (context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
-       pending.textContent='¡Claro! Podemos preparar una cotización para '+context.quantity+' trabajadores. Para coordinarlo correctamente, primero definamos la presentación de canasta. '+(chosen?'Tengo identificada “'+chosen.name+'” a '+money(chosen.price)+' por unidad como referencia. ':'')+'Luego confirmaremos disponibilidad, precio por volumen, si requieren factura, fecha y dirección de entrega, y costo de envío. ¿Qué modelo desean para los 10 trabajadores: Económica, Familiar o Premium?';
+       pending.textContent='¡Claro! Podemos preparar una cotización para '+context.quantity+' trabajadores. Para coordinarlo correctamente, primero definamos la presentación de canasta. '+(chosen?'Tengo identificada “'+chosen.name+'” a '+money(chosen.price)+' por unidad como referencia. ':'')+'Luego confirmaremos disponibilidad, precio por volumen, si requieren factura, fecha y dirección de entrega, y costo de envío. ¿Qué modelo desean para los '+context.quantity+' trabajadores: Económica, Familiar o Premium?';
      }else if(greeting){
        context.lastIntent='saludo';
        pending.textContent='¡Hola! Soy Maca, la asistente de MACATEX. Puedo ayudarte a elegir canastas, revisar precios, comparar opciones y preparar cotizaciones. ¿Es para tu familia o para una empresa?';

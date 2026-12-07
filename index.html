@@ -1034,8 +1034,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      else if(/familiar/.test(text))context.category='familiar';
      else if(/premium/.test(text))context.category='premium';
      // Un monto nuevo sin lenguaje de presupuesto se interpreta como búsqueda por precio y limpia el filtro anterior.
-     const amountMention=text.match(/(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)\s*(?:soles?)?/i);
-     const hasBudget=budgetMatch!==null || context.budget!==null;
+     let hasBudget=budgetMatch!==null || context.budget!==null;
      const strictBudget=/(?:menos de|menor(?:es)? a|por debajo de)/.test(text);
      const greeting=/^(hola|buenas|buenos dias|buenas tardes|buenas noches|buen dia|que tal)$/.test(text);
      const quote=/cotizacion|cotizar|empresa|corporativ|mayorista|por mayor/.test(text);
@@ -1053,6 +1052,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const exactPriceMatch=text.match(/(?:de|por|a)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)||text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
      const exactPrice=exactPriceMatch?Number(exactPriceMatch[1].replace(',','.')):null;
      if(exactPrice!==null && !budgetMatch){context.budget=null;}
+     hasBudget=budgetMatch!==null || context.budget!==null;
      if(budgetMatch && !qtyMatch && !payment && !content){
        const limit=Number(budgetMatch[1].replace(',','.'));
        const choices=items.filter(x=>strictBudget?x.price<limit:x.price<=limit).sort((a,b)=>a.price-b.price);
@@ -1174,6 +1174,10 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        context.lastIntent='producto';
        context.pendingAction='contenido';
        pending.textContent='La opción que coincide con '+money(exactPrice)+' es “'+named.name+'”. Figura con estado '+(named.status||'sin estado publicado')+'. ¿Quieres revisar su contenido?'
+     }else if(exactPrice!==null && !named){
+       context.lastIntent='precio';
+       const near=items.slice().sort((a,b)=>Math.abs(a.price-exactPrice)-Math.abs(b.price-exactPrice)).slice(0,3);
+       pending.textContent='No encuentro una canasta publicada exactamente a '+money(exactPrice)+'.'+(near.length?' Estas son algunas opciones cercanas:\n'+lines(near):' Por ahora no hay opciones cercanas en el catálogo.')+'\n¿Quieres revisar alguna?';
      }else if(compare){
        context.lastIntent='comparacion';
        const groups=['economica','familiar','premium'].map(cat=>({cat,items:sorted(items.filter(x=>x.category.includes(cat)))})).filter(g=>g.items.length);

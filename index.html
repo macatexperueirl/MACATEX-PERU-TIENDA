@@ -669,7 +669,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      if(qtyMatch && !/economica|economico|familiar|premium/.test(text))context.category=null;
      if(budgetMatch){
        const amount=Number(budgetMatch[1].replace(',','.'));
-       const totalBudget=/(presupuesto total|total de|en total|por todas|para todas|por las \\d+|para las \\d+)/.test(text);
+       const totalBudget=/(presupuesto total|total de|en total|por todas|para todas|por las \d+|para las \d+)/.test(text);
        context.budgetIsTotal=Boolean(totalBudget && (qtyMatch || context.quantity));
        context.budget=context.budgetIsTotal && (qtyMatch || context.quantity)
          ? amount/(qtyMatch?Number(qtyMatch[1]):context.quantity)

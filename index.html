@@ -1040,7 +1040,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const quote=/cotizacion|cotizar|empresa|corporativ|mayorista|por mayor/.test(text);
      const delivery=/entrega|envio|delivery|despacho|llega|reparto/.test(text);
      const locationQuery=/tienda|direccion|ubicacion|local fisico|tienda fisica|recoger|recojo|retiro|punto de entrega|punto fisico/.test(text);
-     const affirmative=/^(si|sí|claro|por favor|de acuerdo|ok|okay)$/.test(text);
+     const affirmative=/^(?:si|sí)(?:\s+por favor)?[.!?,;]*$|^(?:claro|por favor|de acuerdo|ok|okay)[.!?,;]*$/.test(text);
      const content=/contenido|incluye|incluida|productos|que trae|que contiene|detalle/.test(text) || (affirmative && context.pendingAction==='contenido');
      const payment=/yape|plin|pago|pagos|pagar|deposito|transferencia|cuenta bancaria|numero.*pagar|a que numero/.test(text) || (affirmative && context.lastIntent==='cantidad_producto');
      const compare=/compar|diferencia|mejor entre|cual conviene/.test(text);
@@ -1114,11 +1114,13 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      }else if(payment){
         context.lastIntent='pago';
         const chosen=named || (exactPrice===null && context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
-        const qty=context.quantity||1;
-        if(chosen){
+        const qty=context.quantity;
+        if(chosen && qty){
           const total=Math.round(chosen.price*qty*100)/100;
           const advance=Math.round(total*0.5*100)/100;
           pending.textContent='¡Claro! Para '+qty+' '+(qty===1?'canasta':'canastas')+' “'+chosen.name+'”, el precio publicado es '+money(chosen.price)+' por unidad.\nTotal referencial: '+money(total)+'.\nAdelanto del 50%: '+money(advance)+'.\nSaldo pendiente: '+money(total-advance)+'.\n\nPuedes pagar por Yape al número 930 523 654 (titular: Noemi Bilma Castro Martinez). También aceptamos Plin y transferencia bancaria. Primero envía tu solicitud y espera que MACATEX confirme disponibilidad, precio final y entrega; recién entonces realiza el adelanto y envía la constancia por WhatsApp. El pedido queda confirmado cuando verifiquemos el abono.';
+        }else if(chosen){
+          pending.textContent='¡Claro! Para “'+chosen.name+'”, puedes utilizar Yape al 930 523 654 (titular: Noemi Bilma Castro Martinez), Plin o transferencia bancaria. El importe dependerá de la cantidad que solicites. Dime cuántas canastas necesitas y te calculo el total, el adelanto del 50% y el saldo. Antes de pagar, espera la confirmación de disponibilidad, precio final y entrega por parte de MACATEX.';
         }else{
           pending.textContent='Puedes realizar el pago por Yape al número 930 523 654 (titular: Noemi Bilma Castro Martinez). También aceptamos Plin y transferencia bancaria. Si todavía no hemos confirmado qué canasta deseas, dime el nombre o precio y la cantidad para calcular el importe. Antes de pagar, espera la confirmación de disponibilidad y precio final de MACATEX; luego envía la constancia por WhatsApp.';
         }

@@ -137,7 +137,7 @@ button.addEventListener("click",async()=>{
  if(!token||!message){answer.textContent="Completa la clave de prueba y el mensaje.";return;}
  button.disabled=true;answer.textContent="Maca está pensando...";
  try{
-  const response=await fetch("/test-chat",{method:"POST",headers:{"content-type":"application/json","authorization:"Bearer "+token},body:JSON.stringify({message,session:"browser-test"})});
+  const response=await fetch("/test-chat",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({message,session:"browser-test"})});
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||"No se pudo completar la prueba.");
   answer.textContent=data.answer;

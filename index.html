@@ -575,6 +575,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
       if (!Array.isArray(data)) throw new Error('Respuesta de inventario no válida');
       const byCode = {};
       data.forEach(p => { const code = p['Código'] || p['Codigo'] || ''; if (code) byCode[String(code).trim()] = p; });
+      window.macatexStockByCode = byCode;
       document.querySelectorAll('[data-stock-for]').forEach(badge => {
         const code = badge.getAttribute('data-stock-for'); const p = byCode[code];
         if (!p) { badge.textContent = 'Disponibilidad por confirmar'; badge.className = 'stock-status'; return; }
@@ -1179,9 +1180,12 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      }else if(availability && !listRequest){
        context.lastIntent='disponibilidad';
        const chosen=named || (context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
+       const stockRow=chosen && window.macatexStockByCode ? window.macatexStockByCode[chosen.code] : null;
+       const stockStatus=stockRow ? String(stockRow['Estado comercial'] || stockRow['Estado sugerido'] || '').trim() : '';
+       const publicStockMessage=stockRow ? String(stockRow['Mensaje público'] || '').trim() : '';
        pending.textContent=chosen
-         ?'“'+chosen.name+'” figura en nuestro catálogo con un precio publicado de '+money(chosen.price)+'. 😊 En este momento no puedo confirmar el stock en tiempo real. Nuestro equipo verificará las unidades disponibles antes de aceptar tu pedido. ¿Cuántas unidades necesitas?'
-         :'Claro. ¿Qué canasta deseas consultar? Dime su nombre o precio y te indicaré lo que figura en el catálogo. La existencia se confirma con nuestro equipo antes de aceptar el pedido.';
+         ?'“'+chosen.name+'” figura en nuestro catálogo con un precio publicado de '+money(chosen.price)+'. '+(stockStatus==='Disponible'?'¡Buenas noticias! En la página figura como DISPONIBLE. 😊 ':stockStatus==='Últimas unidades'?'En la página figura con ÚLTIMAS UNIDADES. ':stockStatus==='Agotado'?'En la página figura como AGOTADA. ':stockStatus==='En reposición'?'En la página figura EN REPOSICIÓN. ':'La disponibilidad está pendiente de confirmación. ')+(publicStockMessage?publicStockMessage+' ':'')+'Antes de aceptar tu pedido confirmaremos las unidades. ¿Cuántas canastas necesitas?'
+         :'Claro. ¿Qué canasta deseas consultar? Dime su nombre o precio y revisaré la información publicada.';
      }else if(exactPrice!==null && named){
        context.lastIntent='producto';
        context.pendingAction='contenido';

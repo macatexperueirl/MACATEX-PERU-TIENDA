@@ -1024,8 +1024,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        status:'' // No afirmar disponibilidad con estados históricos; confirmar con el equipo MACATEX.
      })).filter(x=>x.name&&x.price>0);
      const text=norm(q);
-     const budgetMatch=text.match(/(?:mi\s+presupuesto(?:\s+(?:es|de|hasta))?|presupuesto(?:\s+(?:total|por canasta|por persona))?(?:\s+(?:es|de|hasta))?|tengo(?:\s+un)?\s+presupuesto(?:\s+(?:de|hasta))?|solo\s+tengo|cuento\s+con|dispongo\s+de|hasta|maximo|maxima|menos\s+de|menor(?:es)?\s+a|por\s+debajo\s+de|por\s+persona(?:\s+de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
-       || text.match(/(\d+(?:[.,]\d+)?)\s*(?:soles?|sol)\b/i);
+     const budgetMatch=text.match(/(?:mi\s+presupuesto(?:\s+(?:es|de|hasta))?|presupuesto(?:\s+(?:total|por canasta|por persona))?(?:\s+(?:es|de|hasta))?|tengo(?:\s+un)?\s+presupuesto(?:\s+(?:de|hasta))?|solo\s+tengo|cuento\s+con|dispongo\s+de|hasta|maximo|maxima|menos\s+de|menor(?:es)?\s+a|por\s+debajo\s+de|por\s+persona(?:\s+de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i);
      const qtyMatch=text.match(/(?:para|somos|seremos|necesito|quiero|requiere)?\s*(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|docena)\s*(?:trabajadores|colaboradores|personas|unidades|canasta(?:s)?|regalos|empleados)/i);
      if(qtyMatch && !budgetMatch)context.budget=null;
      if(qtyMatch && !/economica|economico|familiar|premium/.test(text))context.category=null;
@@ -1177,7 +1176,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
            pending.textContent=products.length?'Estos son los productos registrados para “'+selected.name+'”:\n'+products.join('\n')+'\nEl contenido está sujeto a disponibilidad. Cualquier sustitución se consultará previamente.':'La ficha de “'+selected.name+'” no contiene nombres de productos legibles. Debemos revisar DETALLE_CANASTAS.';
          }).catch(error=>{console.warn('Maca detalle:',error);pending.textContent='No pude recuperar el detalle de productos de “'+selected.name+'”. La consulta al inventario no respondió correctamente. Intenta nuevamente.';});
        }
-     }else if(availability){
+     }else if(availability && !listRequest){
        context.lastIntent='disponibilidad';
        const chosen=named || (exactPrice===null && context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
        pending.textContent=chosen

@@ -1181,11 +1181,15 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        context.lastIntent='disponibilidad';
        const chosen=named || (context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
        const stockIndex=window.macatexStockByCode || {};
-       const stockRow=chosen ? (stockIndex[chosen.code] || Object.values(stockIndex).find(row=>norm(row['Nombre comercial']||'')===norm(chosen.name)) || null) : null;
+       // CANASTAS identifica con CAN-xxx y PRODUCTOS (inventario) con MAC-xxx.
+       // Priorizar el código relacionado evita depender de coincidencias exactas de nombres.
+       const stockCode=chosen ? String(chosen.code||'').replace(/^CAN-/,'MAC-') : '';
+       const stockRow=chosen ? (stockIndex[stockCode] || stockIndex[chosen.code] || Object.values(stockIndex).find(row=>norm(row['Nombre comercial']||'')===norm(chosen.name)) || null) : null;
        const stockStatus=stockRow ? String(stockRow['Estado comercial'] || stockRow['Estado sugerido'] || '').trim() : '';
        const publicStockMessage=stockRow ? String(stockRow['Mensaje público'] || '').trim() : '';
+       const normalizedStockStatus=norm(stockStatus);
        pending.textContent=chosen
-         ?'“'+chosen.name+'” figura en nuestro catálogo con un precio publicado de '+money(chosen.price)+'. '+(stockStatus==='Disponible'?'¡Buenas noticias! En la página figura como DISPONIBLE. 😊 ':stockStatus==='Últimas unidades'?'En la página figura con ÚLTIMAS UNIDADES. ':stockStatus==='Agotado'?'En la página figura como AGOTADA. ':stockStatus==='En reposición'?'En la página figura EN REPOSICIÓN. ':'La disponibilidad está pendiente de confirmación. ')+(publicStockMessage?publicStockMessage+' ':'')+'Antes de aceptar tu pedido confirmaremos las unidades. ¿Cuántas canastas necesitas?'
+         ?'“'+chosen.name+'” figura en nuestro catálogo con un precio publicado de '+money(chosen.price)+'. '+(normalizedStockStatus==='disponible'?'¡Buenas noticias! En la página figura como DISPONIBLE. 😊 ':normalizedStockStatus==='ultimas unidades'?'En la página figura con ÚLTIMAS UNIDADES. ':normalizedStockStatus==='agotado'?'En la página figura como AGOTADA. No podemos confirmar nuevas unidades en este momento. ':normalizedStockStatus==='en reposicion'?'En la página figura EN REPOSICIÓN. ':'La disponibilidad está pendiente de confirmación. ')+(publicStockMessage?publicStockMessage+' ':'')+(normalizedStockStatus==='agotado'?'Si deseas, puedo mostrarte otras canastas disponibles.':'Antes de aceptar tu pedido confirmaremos las unidades. ¿Cuántas canastas necesitas?')
          :'Claro. ¿Qué canasta deseas consultar? Dime su nombre o precio y revisaré la información publicada.';
      }else if(exactPrice!==null && named){
        context.lastIntent='producto';

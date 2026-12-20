@@ -1021,10 +1021,11 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        name:String(raw.nombre||raw['Nombre comercial']||'').trim(),
        price:Number(String(raw.precioVigente??raw['Precio venta (S/)']??0).replace(',','.'))||0,
        category:norm(raw.categoria||raw['Categoría']||''),
-       status:String(raw.estado||raw['Estado comercial']||'').trim()
+       status:'' // No afirmar disponibilidad con estados históricos; confirmar con el equipo MACATEX.
      })).filter(x=>x.name&&x.price>0);
      const text=norm(q);
-     const budgetMatch=text.match(/(?:mi\s+presupuesto(?:\s+(?:es|de|hasta))?|presupuesto(?:\s+(?:total|por canasta|por persona))?(?:\s+(?:es|de|hasta))?|tengo(?:\s+un)?\s+presupuesto(?:\s+(?:de|hasta))?|solo\s+tengo|cuento\s+con|dispongo\s+de|hasta|maximo|maxima|menos\s+de|menor(?:es)?\s+a|por\s+debajo\s+de|por\s+persona(?:\s+de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i);
+     const budgetMatch=text.match(/(?:mi\s+presupuesto(?:\s+(?:es|de|hasta))?|presupuesto(?:\s+(?:total|por canasta|por persona))?(?:\s+(?:es|de|hasta))?|tengo(?:\s+un)?\s+presupuesto(?:\s+(?:de|hasta))?|solo\s+tengo|cuento\s+con|dispongo\s+de|hasta|maximo|maxima|menos\s+de|menor(?:es)?\s+a|por\s+debajo\s+de|por\s+persona(?:\s+de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
+       || text.match(/(\d+(?:[.,]\d+)?)\s*(?:soles?|sol)\b/i);
      const qtyMatch=text.match(/(?:para|somos|seremos|necesito|quiero|requiere)?\s*(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|docena)\s*(?:trabajadores|colaboradores|personas|unidades|canasta(?:s)?|regalos|empleados)/i);
      if(qtyMatch && !budgetMatch)context.budget=null;
      if(qtyMatch && !/economica|economico|familiar|premium/.test(text))context.category=null;
@@ -1051,7 +1052,7 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const priceQuestion=/precio|cuanto cuesta|cuanto vale|costo|de\s+\d+/.test(text);
      const listRequest=/ver canastas|muestrame|mostrar|catalogo|opciones disponibles|lista de canastas/.test(text);
      const alternatives=/alternativas|dame opciones|otras opciones|que opciones|recomiend|sugier/.test(text);
-     const exactPriceMatch=text.match(/(?:de|por|a)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)||text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
+     const exactPriceMatch=text.match(/(?:de|por|a)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)||text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i)||text.match(/(\d+(?:[.,]\d+)?)\s*(?:soles?|sol)\b/i);
      const exactPrice=exactPriceMatch?Number(exactPriceMatch[1].replace(',','.')):null;
      if(exactPrice!==null && !budgetMatch){context.budget=null;}
      hasBudget=budgetMatch!==null || context.budget!==null;
@@ -1180,12 +1181,12 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        context.lastIntent='disponibilidad';
        const chosen=named || (exactPrice===null && context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
        pending.textContent=chosen
-         ?'“'+chosen.name+'” tiene un precio publicado de '+money(chosen.price)+' y figura con estado '+(chosen.status||'sin estado publicado')+'. La disponibilidad final debe confirmarse antes de registrar el pedido.'
+         ?'“'+chosen.name+'” tiene un precio publicado de '+money(chosen.price)+' . La disponibilidad actual se confirma antes de registrar el pedido.'
          :'Puedo revisar el estado publicado de una canasta. ¿Qué nombre de canasta te interesa? La disponibilidad final se confirma antes del pedido.';
      }else if(exactPrice!==null && named){
        context.lastIntent='producto';
        context.pendingAction='contenido';
-       pending.textContent='La opción que coincide con '+money(exactPrice)+' es “'+named.name+'”. Figura con estado '+(named.status||'sin estado publicado')+'. ¿Quieres revisar su contenido?'
+       pending.textContent='La opción que coincide con '+money(exactPrice)+' es “'+named.name+'”. La disponibilidad final se confirma antes de registrar el pedido. ¿Quieres revisar su contenido?'
      }else if(exactPrice!==null && !named){
        context.lastIntent='precio';
        const near=items.slice().sort((a,b)=>Math.abs(a.price-exactPrice)-Math.abs(b.price-exactPrice)).slice(0,3);

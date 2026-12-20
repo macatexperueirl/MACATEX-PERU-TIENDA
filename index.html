@@ -1180,7 +1180,8 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      }else if(availability && !listRequest){
        context.lastIntent='disponibilidad';
        const chosen=named || (context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
-       const stockRow=chosen && window.macatexStockByCode ? window.macatexStockByCode[chosen.code] : null;
+       const stockIndex=window.macatexStockByCode || {};
+       const stockRow=chosen ? (stockIndex[chosen.code] || Object.values(stockIndex).find(row=>norm(row['Nombre comercial']||'')===norm(chosen.name)) || null) : null;
        const stockStatus=stockRow ? String(stockRow['Estado comercial'] || stockRow['Estado sugerido'] || '').trim() : '';
        const publicStockMessage=stockRow ? String(stockRow['Mensaje público'] || '').trim() : '';
        pending.textContent=chosen

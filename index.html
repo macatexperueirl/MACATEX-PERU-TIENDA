@@ -1178,10 +1178,10 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        }
      }else if(availability && !listRequest){
        context.lastIntent='disponibilidad';
-       const chosen=named || (exactPrice===null && context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
+       const chosen=named || (context.selectedCode?items.find(x=>x.code===context.selectedCode):null);
        pending.textContent=chosen
-         ?'“'+chosen.name+'” tiene un precio publicado de '+money(chosen.price)+' . La disponibilidad actual se confirma antes de registrar el pedido.'
-         :'Puedo revisar el estado publicado de una canasta. ¿Qué nombre de canasta te interesa? La disponibilidad final se confirma antes del pedido.';
+         ?'“'+chosen.name+'” figura en nuestro catálogo con un precio publicado de '+money(chosen.price)+'. 😊 En este momento no puedo confirmar el stock en tiempo real. Nuestro equipo verificará las unidades disponibles antes de aceptar tu pedido. ¿Cuántas unidades necesitas?'
+         :'Claro. ¿Qué canasta deseas consultar? Dime su nombre o precio y te indicaré lo que figura en el catálogo. La existencia se confirma con nuestro equipo antes de aceptar el pedido.';
      }else if(exactPrice!==null && named){
        context.lastIntent='producto';
        context.pendingAction='contenido';

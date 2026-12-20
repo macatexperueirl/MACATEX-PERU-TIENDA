@@ -662,9 +662,9 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        status:'' // El estado vigente se valida por inventario; evitar estados históricos del catálogo.
      })).filter(x=>x.name&&x.price>0);
      const text=norm(q);
-     const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto(?: total| por canasta| por persona)?(?: de| hasta)?|por persona(?: de)?|aproximadamente)\\s*(?:s\\/?\\.?\\s*)?(\\d+(?:[.,]\\d+)?)/i)
-       || text.match(/s\\/?\\.?\\s*(\\d+(?:[.,]\\d+)?)/i)
-       || text.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:soles?|sol)\\b/i);
+     const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto(?: total| por canasta| por persona)?(?: de| hasta)?|por persona(?: de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
+       || text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i)
+       || text.match(/(\d+(?:[.,]\d+)?)\s*(?:soles?|sol)\b/i);
      const qtyMatch=text.match(/(?:para|somos|seremos|necesito|requiere)?\s*(\d+)\s*(?:trabajadores|colaboradores|personas|unidades|canastas|regalos|empleados)/i);
      if(qtyMatch && !budgetMatch){context.budget=null;context.budgetIsTotal=false;}
      if(qtyMatch && !/economica|economico|familiar|premium/.test(text))context.category=null;
@@ -692,9 +692,9 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const priceQuestion=/precio|cuanto cuesta|cuanto vale|costo|de\s+\d+/.test(text);
      const listRequest=/ver canastas|muestrame|mostrar|catalogo|opciones disponibles|lista de canastas/.test(text);
      const alternatives=/alternativas|dame opciones|otras opciones|que opciones|recomiend|sugier/.test(text);
-     const exactPriceMatch=text.match(/(?:de|por|a)\\s*(?:s\\/?\\.?\\s*)?(\\d+(?:[.,]\\d+)?)/i)
-       || text.match(/s\\/?\\.?\\s*(\\d+(?:[.,]\\d+)?)/i)
-       || text.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:soles?|sol)\\b/i);
+     const exactPriceMatch=text.match(/(?:de|por|a)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
+       || text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i)
+       || text.match(/(\d+(?:[.,]\d+)?)\s*(?:soles?|sol)\b/i);
      const exactPrice=exactPriceMatch?Number(exactPriceMatch[1].replace(',','.')):null;
      const named=items.find(x=>{
        const productName=norm(x.name);

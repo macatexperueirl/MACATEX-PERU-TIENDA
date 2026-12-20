@@ -659,11 +659,12 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
        name:String(raw.nombre||raw['Nombre comercial']||'').trim(),
        price:Number(String(raw.precioVigente??raw['Precio venta (S/)']??0).replace(',','.'))||0,
        category:norm(raw.categoria||raw['Categoría']||''),
-       status:String(raw.estado||raw['Estado comercial']||'').trim()
+       status:'' // El estado vigente se valida por inventario; evitar estados históricos del catálogo.
      })).filter(x=>x.name&&x.price>0);
      const text=norm(q);
-     const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto(?: total| por canasta| por persona)?(?: de| hasta)?|por persona(?: de)?|aproximadamente)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)
-       || text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
+     const budgetMatch=text.match(/(?:menos de|hasta|maximo|maxima|presupuesto(?: total| por canasta| por persona)?(?: de| hasta)?|por persona(?: de)?|aproximadamente)\\s*(?:s\\/?\\.?\\s*)?(\\d+(?:[.,]\\d+)?)/i)
+       || text.match(/s\\/?\\.?\\s*(\\d+(?:[.,]\\d+)?)/i)
+       || text.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:soles?|sol)\\b/i);
      const qtyMatch=text.match(/(?:para|somos|seremos|necesito|requiere)?\s*(\d+)\s*(?:trabajadores|colaboradores|personas|unidades|canastas|regalos|empleados)/i);
      if(qtyMatch && !budgetMatch){context.budget=null;context.budgetIsTotal=false;}
      if(qtyMatch && !/economica|economico|familiar|premium/.test(text))context.category=null;
@@ -691,7 +692,9 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      const priceQuestion=/precio|cuanto cuesta|cuanto vale|costo|de\s+\d+/.test(text);
      const listRequest=/ver canastas|muestrame|mostrar|catalogo|opciones disponibles|lista de canastas/.test(text);
      const alternatives=/alternativas|dame opciones|otras opciones|que opciones|recomiend|sugier/.test(text);
-     const exactPriceMatch=text.match(/(?:de|por|a)\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d+)?)/i)||text.match(/s\/?\.?\s*(\d+(?:[.,]\d+)?)/i);
+     const exactPriceMatch=text.match(/(?:de|por|a)\\s*(?:s\\/?\\.?\\s*)?(\\d+(?:[.,]\\d+)?)/i)
+       || text.match(/s\\/?\\.?\\s*(\\d+(?:[.,]\\d+)?)/i)
+       || text.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:soles?|sol)\\b/i);
      const exactPrice=exactPriceMatch?Number(exactPriceMatch[1].replace(',','.')):null;
      const named=items.find(x=>{
        const productName=norm(x.name);
@@ -756,11 +759,11 @@ const MACATEX_STOCK_API = 'https://script.google.com/macros/s/AKfycbx7C5BTJ5syVN
      }else if(availability && (named || exactPrice!==null)){
        context.lastIntent='disponibilidad';
        pending.textContent=named
-         ?'“'+named.name+'” tiene un precio publicado de '+money(named.price)+' y figura con estado '+(named.status||'sin estado publicado')+'. La disponibilidad final debe confirmarse antes de registrar el pedido.'
-         :'Puedo revisar el estado publicado de una canasta. ¿Qué nombre de canasta te interesa? La disponibilidad final se confirma antes del pedido.';
+         ?'“'+named.name+'” tiene un precio publicado de '+money(named.price)+'. La disponibilidad actual se confirma antes de registrar el pedido. ¿Quieres revisar su contenido o solicitarla?'
+         :'Puedo ayudarte a identificarla. Dime el nombre de la canasta o su precio aproximado. La disponibilidad final se confirma antes de registrar el pedido.';
      }else if(exactPrice!==null && named){
        context.lastIntent='producto';
-       pending.textContent='La opción que coincide con '+money(exactPrice)+' es “'+named.name+'”. Figura con estado '+(named.status||'sin estado publicado')+'. ¿Quieres revisar su contenido o consultar por varias unidades?';
+       pending.textContent='La canasta que coincide con '+money(exactPrice)+' es “'+named.name+'”. Puedo mostrarte los productos incluidos o ayudarte con tu pedido. La disponibilidad final se confirma con el equipo MACATEX antes de registrar la compra. ¿Quieres revisar su contenido o consultar por varias unidades?';
      }else if(compare){
        context.lastIntent='comparacion';
        const groups=['economica','familiar','premium'].map(cat=>({cat,items:sorted(items.filter(x=>x.category.includes(cat)))})).filter(g=>g.items.length);

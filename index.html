@@ -584,9 +584,39 @@ back.onclick=e=>{if(e.target===back)closeForm()};
 document.querySelectorAll('.waLink').forEach(a=>a.onclick=e=>{e.preventDefault();openWhatsApp(generalMessage,a.dataset.phone)});
 document.getElementById('form').onsubmit=e=>{e.preventDefault();let p=document.getElementById('product').value,q=document.getElementById('qty').value,c=document.getElementById('city').value.trim(),d=document.getElementById('date').value,x=document.getElementById('extra').value.trim(),n=document.getElementById('phone').value;let m=`¡Hola, MACATEX PERÚ! 🎄 Quisiera consultar por:\n• Producto: ${p}\n• Cantidad: ${q}\n• Distrito/ciudad: ${c}`;if(d)m+=`\n• Fecha deseada: ${d}`;if(x)m+=`\n• Comentario: ${x}`;m+='\n¿Me confirman precio, contenido, disponibilidad y costo/plazo de entrega? Gracias.';window.open('https://wa.me/'+String(n).replace(/\\D/g,'')+'?text='+encodeURIComponent(m),'_blank','noopener');closeForm()};
 </script>
-<style>
-.stock-status{display:inline-flex;align-items:center;gap:6px;margin:10px 0 8px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#eef2f7;color:#334155}
-.stock-status.available{background:#dcfce7;color:#166534}.stock-status.low{background:#fef3c7;color:#92400e}.stock-status.soldout{background:#fee2e2;color:#991b1b}.stock-status.restock{background:#dbeafe;color:#1e40af}.stock-status.paused{background:#e5e7eb;color:#374151}
+<style id="macatex-stock-badges-enhanced">
+/* Estados de inventario más visibles en cada ficha de canasta */
+#catalogo .card .stock-status{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:fit-content;
+  min-width:150px;
+  min-height:42px;
+  margin:14px 0 10px;
+  padding:10px 17px;
+  border:1px solid transparent;
+  border-radius:8px;
+  font-size:16px;
+  line-height:1.2;
+  font-weight:900;
+  letter-spacing:.25px;
+  box-shadow:0 3px 10px rgba(25,35,28,.08);
+}
+#catalogo .card .stock-status.available{background:#dcfce7;color:#14532d;border-color:#86d9a3}
+#catalogo .card .stock-status.available:before{content:"✓";font-size:19px;font-weight:900}
+#catalogo .card .stock-status.low{background:#fef3c7;color:#854d0e;border-color:#f4d16b}
+#catalogo .card .stock-status.low:before{content:"⚠";font-size:17px}
+#catalogo .card .stock-status.soldout{background:#fee2e2;color:#991b1b;border-color:#f4a4a4}
+#catalogo .card .stock-status.soldout:before{content:"×";font-size:22px;line-height:14px;font-weight:900}
+#catalogo .card .stock-status.restock{background:#dbeafe;color:#1e40af;border-color:#9fc5fa}
+#catalogo .card .stock-status.restock:before{content:"↻";font-size:19px}
+#catalogo .card .stock-status.paused{background:#e5e7eb;color:#374151;border-color:#cbd5e1}
+#catalogo .card .stock-status:not(.available):not(.low):not(.soldout):not(.restock):not(.paused){background:#f1f5f9;color:#334155;border-color:#cbd5e1}
+@media(max-width:650px){
+  #catalogo .card .stock-status{min-height:40px;min-width:140px;padding:9px 14px;font-size:15px}
+}
 </style>
 <script>
 // Consulta de solo lectura: estados y stock de las tres canastas originales.
